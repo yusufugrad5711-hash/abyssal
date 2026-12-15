@@ -234,8 +234,8 @@ function addDeco(){
  var corTube=new THREE.CylinderGeometry(.14,.24,1,6);corTube.translate(0,.5,0);
  var corBall=new THREE.SphereGeometry(1,8,6);
  var corFan=new THREE.CircleGeometry(1,9);
- for(i=0;i<440;i++){
-  a=rnd(0,6.28);r=(i<200)?rnd(460,1400):rnd(1300,3000);
+ for(i=0;i<1300;i++){
+  a=rnd(0,6.28);r=(i<600)?rnd(460,1400):rnd(1300,3000);
   x=Math.cos(a)*r;z=Math.sin(a)*r;h=heightAt(x,z);
   if(h<-68||h>-3)continue;
   g=new THREE.Group();n=3+Math.floor(rnd(0,5));
@@ -288,7 +288,7 @@ function addDeco(){
   var gm=new THREE.InstancedMesh(grassGeo,grassMat,1500);
   var gm3=new THREE.Matrix4(),gq3=new THREE.Quaternion(),gv3=new THREE.Vector3(),gs4=new THREE.Vector3(),ge3=new THREE.Euler();
   var gi3=0,gg3=0;
-  while(gi3<1500&&gg3<9000){gg3++;
+  while(gi3<4500&&gg3<30000){gg3++;
    var ga3=rnd(0,6.28),gr3=rnd(440,2400);var gx3=Math.cos(ga3)*gr3,gz3=Math.sin(ga3)*gr3,gh3=heightAt(gx3,gz3);
    if(gh3<-55||gh3>-2)continue;
    var gs5=rnd(.6,1.7);
@@ -300,8 +300,8 @@ function addDeco(){
   var kelpMatA=new THREE.MeshLambertMaterial({color:0x2a7a3a});
  var kelpMatB=new THREE.MeshLambertMaterial({color:0x3f9a4a});
  var kelpSeg=new THREE.CylinderGeometry(.06,.3,1,5,1);kelpSeg.translate(0,.5,0);
- for(i=0;i<420;i++){
-  a=rnd(0,6.28);r=(i<180)?rnd(480,1400):rnd(1300,3800);x=Math.cos(a)*r;z=Math.sin(a)*r;h=heightAt(x,z);
+ for(i=0;i<1200;i++){
+  a=rnd(0,6.28);r=(i<500)?rnd(480,1400):rnd(1300,3800);x=Math.cos(a)*r;z=Math.sin(a)*r;h=heightAt(x,z);
   if(h<-110||h>-4)continue;
   var ht2=rnd(9,24),segN=4,shH=ht2/segN;
   var strand=new THREE.Group();
@@ -353,14 +353,20 @@ function makeFish(col,size,glow){
  var mat=new THREE.MeshLambertMaterial({color:col});
  if(glow){mat.emissive=new THREE.Color(col);mat.emissiveIntensity=1.2;}
  var body=new THREE.Mesh(new THREE.SphereGeometry(.5*size,10,7),mat);
- body.scale.set(.55,1,1.6);g.add(body);
+ body.scale.set(.55,.92,1.25);g.add(body);
+ var bodyN=new THREE.Mesh(new THREE.ConeGeometry(.36*size,.7*size,7),mat);
+ bodyN.rotation.x=Math.PI/2;bodyN.position.z=.62*size;g.add(bodyN);
+ var bodyR=new THREE.Mesh(new THREE.SphereGeometry(.33*size,8,6),mat);
+ bodyR.scale.set(.48,.72,1.6);bodyR.position.z=-.4*size;g.add(bodyR);
  if(size>=2){
   var belly=new THREE.Mesh(new THREE.SphereGeometry(.42*size,8,6),new THREE.MeshLambertMaterial({color:0xe8f2f2}));
-  belly.scale.set(.5,.62,1.35);belly.position.y=-.12*size;g.add(belly);
+  belly.scale.set(.5,.6,1.05);belly.position.y=-.12*size;g.add(belly);
  }
  var tp2=new THREE.Group();tp2.position.z=-.78*size;
  var tail=new THREE.Mesh(new THREE.ConeGeometry(.34*size,.6*size,4),mat);
  tail.scale.set(.1,1,1);tail.rotation.x=Math.PI/2;tp2.add(tail);
+ var tU=new THREE.Mesh(new THREE.ConeGeometry(.28*size,.5*size,4),mat);tU.scale.set(.1,1,1);tU.rotation.x=Math.PI/2;tU.rotation.z=.55;tU.position.set(.2*size,.15*size,-.15*size);tp2.add(tU);
+ var tD=tU.clone();tD.rotation.z=-.55;tD.position.x=-.2*size;tD.position.y=-.15*size;tp2.add(tD);
  g.add(tp2);
  var fin=new THREE.Mesh(new THREE.ConeGeometry(.2*size,.42*size,4),mat);
  fin.scale.set(.12,1,1);fin.position.y=.5*size;fin.rotation.x=-.3;g.add(fin);
@@ -386,18 +392,18 @@ function makeSchool(cx,cy,cz,col,n,size,glow){
  }
  sea.fish.push(s);
 }
-for(i=0;i<18;i++){
+for(i=0;i<30;i++){
  var fa=rnd(0,6.28),fr=rnd(600,4200);
- var fy=i<9?rnd(-45,-8):(i<14?rnd(-140,-50):rnd(-360,-160));
- makeSchool(Math.cos(fa)*fr,fy,Math.sin(fa)*fr,FISH_COLORS[i%FISH_COLORS.length],14,rnd(.8,1.5));
+ var fy=i<15?rnd(-45,-8):(i<24?rnd(-140,-50):rnd(-360,-160));
+ makeSchool(Math.cos(fa)*fr,fy,Math.sin(fa)*fr,FISH_COLORS[i%FISH_COLORS.length],18,rnd(.8,1.5));
 }
 var GLOW_COLS=[0x7dffd9,0x69b8ff,0xb98cff,0xffe27a];
-for(i=0;i<4;i++){
+for(i=0;i<8;i++){
  var glfa=rnd(0,6.28),glfr=rnd(2600,4300);
  makeSchool(Math.cos(glfa)*glfr,rnd(-420,-180),Math.sin(glfa)*glfr,GLOW_COLS[i%4],12,rnd(.6,1.1),true);
 }
 var GRP=[];
-for(i=0;i<10;i++){
+for(i=0;i<18;i++){
  var axx,azz,tries=0;
  do{axx=rnd(-2600,2600);azz=rnd(-2600,2600);tries++;}while((Math.hypot(axx,azz)<620||heightAt(axx,azz)>-8)&&tries<60);
  var gf=makeFish(0xc97a3a,rnd(2.6,3.6));
@@ -410,6 +416,7 @@ function makeSegs(n,r0,r1,mat,segLen,baseY){
  for(i=0;i<n;i++){
   r=lerp(r0,r1,i/(n-1));
   var m=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),mat);
+  m.scale.z=1.8;
   m.position.set(0,baseY,900-i*segLen);
   scene.add(m);arr.push(m);
  }
@@ -429,7 +436,7 @@ function makeDolphin(x,y,z){
  var d={g:H,segs:segs,segLen:1.1,ph:rnd(0,6.28),cx:x,cz:z,rad:rnd(40,80),ang:rnd(0,6.28),spd:rnd(.08,.13)*(Math.random()<.5?-1:1),breachT:rnd(6,20),breach:-1,prevY:y,nextWhistle:rnd(3,10)};
  sea.dolphins.push(d);
 }
-for(i=0;i<10;i++){var da=rnd(0,6.28),dr=rnd(700,2400);makeDolphin(Math.cos(da)*dr,rnd(-25,-8),Math.sin(da)*dr);}
+for(i=0;i<16;i++){var da=rnd(0,6.28),dr=rnd(700,2400);makeDolphin(Math.cos(da)*dr,rnd(-25,-8),Math.sin(da)*dr);}
 
 var SHKMAT=new THREE.MeshLambertMaterial({color:0x5f6f7a});
 function makeShark(x,y,z){
@@ -449,7 +456,7 @@ function makeShark(x,y,z){
  var s={g:H,segs:segs,segLen:1.15,ph:rnd(0,6.28),cx:x,cz:z,rad:rnd(90,160),ang:rnd(0,6.28),spd:rnd(.05,.09),yb:y,aggro:false};
  sea.sharks.push(s);
 }
-for(i=0;i<8;i++){var sa=rnd(0,6.28),sr=rnd(900,3400);makeShark(Math.cos(sa)*sr,rnd(-90,-25),Math.sin(sa)*sr);}
+for(i=0;i<12;i++){var sa=rnd(0,6.28),sr=rnd(900,3400);makeShark(Math.cos(sa)*sr,rnd(-90,-25),Math.sin(sa)*sr);}
 
 var RAYMAT=new THREE.MeshLambertMaterial({color:0x3d4a5c,side:THREE.DoubleSide});
 function makeRay(x,y,z){
@@ -462,7 +469,7 @@ function makeRay(x,y,z){
  sea.rays.push({g:g,wings:wings,ph:rnd(0,6.28),cx:x,cz:z,rad:rnd(40,90),ang:rnd(0,6.28),spd:rnd(.05,.1),yb:y});
  return sea.rays[sea.rays.length-1];
 }
-for(i=0;i<9;i++){var ra=rnd(0,6.28),rr=rnd(600,3200);var ryo=makeRay(Math.cos(ra)*rr,rnd(-60,-12),Math.sin(ra)*rr);if(i%3===2)ryo.g.scale.setScalar(2.4);}
+for(i=0;i<16;i++){var ra=rnd(0,6.28),rr=rnd(600,3200);var ryo=makeRay(Math.cos(ra)*rr,rnd(-60,-12),Math.sin(ra)*rr);if(i%3===2)ryo.g.scale.setScalar(2.4);}
 
 var SHELL=new THREE.MeshLambertMaterial({color:0x4a6b3a});
 var SKIN=new THREE.MeshLambertMaterial({color:0x6a8f5a});
@@ -486,7 +493,7 @@ function makeTurtle(x,y,z){
  g.position.set(x,y,z);scene.add(g);
  sea.turtles.push({g:g,flips:flips,ph:rnd(0,6.28),cx:x,cz:z,rad:rnd(30,60),ang:rnd(0,6.28),spd:rnd(.04,.08),yb:y});
 }
-for(i=0;i<7;i++){var ta=rnd(0,6.28),tr=rnd(550,2200);makeTurtle(Math.cos(ta)*tr,rnd(-32,-8),Math.sin(ta)*tr);}
+for(i=0;i<12;i++){var ta=rnd(0,6.28),tr=rnd(550,2200);makeTurtle(Math.cos(ta)*tr,rnd(-32,-8),Math.sin(ta)*tr);}
 
 var JMAT=new THREE.MeshLambertMaterial({color:0xd98fd6,transparent:true,opacity:.5,emissive:0x5c2455,side:THREE.DoubleSide});
 var JMAT2=new THREE.MeshLambertMaterial({color:0x7fc3ff,transparent:true,opacity:.5,emissive:0x1c3f6e,side:THREE.DoubleSide});
@@ -505,7 +512,7 @@ function makeJelly(x,y,z,mat){
  g.position.set(x,y,z);scene.add(g);
  sea.jellies.push({g:g,bell:bell,tents:tents,ph:rnd(0,6.28),x:x,z:z,spd:rnd(.4,.9)});
 }
-for(i=0;i<44;i++){var ja=rnd(0,6.28),jr=rnd(500,4200);makeJelly(Math.cos(ja)*jr,i%2?rnd(-45,-6):rnd(-320,-90),Math.sin(ja)*jr,i%4<2?JMAT:JMAT2);}
+for(i=0;i<80;i++){var ja=rnd(0,6.28),jr=rnd(500,4200);makeJelly(Math.cos(ja)*jr,i%2?rnd(-45,-6):rnd(-320,-90),Math.sin(ja)*jr,i%4<2?JMAT:JMAT2);}
 
 var OMAT=new THREE.MeshLambertMaterial({color:0x9c5a3c});
 var EMAT=new THREE.MeshBasicMaterial({color:0xffd23e});
@@ -525,7 +532,7 @@ function makeOcto(x,z){
  g.position.set(x,h,z);scene.add(g);
  sea.octos.push({g:g,tents:tents,ph:rnd(0,6.28)});
 }
-makeOcto(650,180);makeOcto(-820,-540);makeOcto(300,-900);makeOcto(-400,900);makeOcto(1100,-300);makeOcto(-1200,600);
+makeOcto(650,180);makeOcto(-820,-540);makeOcto(300,-900);makeOcto(-400,900);makeOcto(1100,-300);makeOcto(-1200,600);makeOcto(-1600,-300);makeOcto(1500,900);makeOcto(-300,-1500);makeOcto(900,1500);makeOcto(-1800,1200);makeOcto(1700,-1100);
 
 var NUDCOLS=[0xffd23e,0xff5c8a,0x9b5cff,0x2fd4a7];
 function makeNudi(fx,fz){
@@ -556,7 +563,7 @@ function makeNudi(fx,fz){
  g.position.set(x,hh+.02,z);g.rotation.y=rnd(0,6.28);scene.add(g);
  sea.nudis.push({g:g,dir:rnd(0,6.28),nextTurn:rnd(2,6)});
 }
-for(i=0;i<24;i++)makeNudi();
+for(i=0;i<44;i++)makeNudi();
 
 var CRMAT=new THREE.MeshLambertMaterial({color:0xc0392b});
 function makeCrab(fx,fz){
@@ -580,7 +587,7 @@ function makeCrab(fx,fz){
  g.position.set(x,hh,z);g.rotation.y=rnd(0,6.28);scene.add(g);
  sea.crabs.push({g:g,t:0,state:'pause',dir:rnd(0,6.28)});
 }
-for(i=0;i<22;i++)makeCrab();
+for(i=0;i<40;i++)makeCrab();
 
 var GUMAT=new THREE.MeshLambertMaterial({color:0xf2f2f2});
 function makeGull(){
@@ -591,24 +598,25 @@ function makeGull(){
  scene.add(g);
  sea.gulls.push({g:g,ph:rnd(0,6.28),rad:rnd(150,380),ang:rnd(0,6.28),spd:rnd(.15,.35)*(Math.random()<.5?-1:1),yb:rnd(25,55),nextChirp:rnd(2,10)});
 }
-for(i=0;i<12;i++)makeGull();
+for(i=0;i<20;i++)makeGull();
 
 /* ---------- leviathan ---------- */
-var LEV={segs:[],state:'idle',roarT:-99,amp:1.1,open:0,nextBreach:60,ringT:-99};
+var LEV={segs:[],state:'idle',roarT:-99,amp:1.8,open:0,nextBreach:60,ringT:-99};
 var LEVMAT=new THREE.MeshLambertMaterial({color:0x101a26});
 var LEVGLOW=new THREE.MeshBasicMaterial({color:0x49e8ff});
 function buildLev(){
  function levR(u){
-  if(u<.1)return 8.6-u*16;
-  if(u<.2)return 7-(u-.1)*8;
-  if(u<.5)return 6.2+(u-.2)*8;
-  return 8.6*Math.pow(1-(u-.5)/.5,.85)+1;
+  var K=1.8;
+  if(u<.1)return K*(8.6-u*16);
+  if(u<.2)return K*(7-(u-.1)*8);
+  if(u<.5)return K*(6.2+(u-.2)*8);
+  return K*(8.6*Math.pow(1-(u-.5)/.5,.85))+1;
  }
  var n=24,i;
  for(i=0;i<n;i++){
   var u=i/(n-1),r=levR(u);
   var m=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),LEVMAT);
-  m.scale.z=1.5;
+  m.scale.z=2;
   if(i%2===0&&i>0){
    var g1=new THREE.Mesh(new THREE.SphereGeometry(r*.16,6,5),LEVGLOW);g1.position.set(r*.9,0,r*.3);m.add(g1);
    var g2=g1.clone();g2.position.x=-r*.9;m.add(g2);
@@ -621,34 +629,35 @@ function buildLev(){
   }
   if(i===4){
    for(var sf of [-1,1]){
-    var wfin=new THREE.Mesh(new THREE.ConeGeometry(2.6,7.5,4),LEVMAT);
+    var wfin=new THREE.Mesh(new THREE.ConeGeometry(4.7,13,4),LEVMAT);
     wfin.scale.set(1,.18,1);wfin.rotation.z=sf*1.95;wfin.position.set(sf*(r*.95),-.5,.5);m.add(wfin);
    }
   }
   if(i===n-1){
-   var fl=new THREE.Mesh(new THREE.ConeGeometry(3.4,7,4),LEVMAT);fl.scale.set(1,.15,1);fl.rotation.x=Math.PI/2;fl.position.z=-2.2;m.add(fl);
-   var fl2=fl.clone();fl2.rotation.x=0;fl2.scale.set(1,1,.15);fl2.position.y=2.2;fl2.position.z=-1.5;m.add(fl2);
+   var fl=new THREE.Mesh(new THREE.ConeGeometry(6,12.5,4),LEVMAT);fl.scale.set(1,.15,1);fl.rotation.x=Math.PI/2;fl.position.z=-4;m.add(fl);
+   var fl2=fl.clone();fl2.rotation.x=0;fl2.scale.set(1,1,.15);fl2.position.y=4;fl2.position.z=-2.7;m.add(fl2);
   }
-  m.position.set(0,-520,2700-i*7.5);
+  m.position.set(0,-520,2700-i*13.5);
   scene.add(m);LEV.segs.push(m);
  }
  var H=LEV.segs[0];
+ var HG=new THREE.Group();HG.scale.setScalar(1.8);H.add(HG);
  var eyeM=new THREE.MeshBasicMaterial({color:0xa7ff5e});
  for(var s of [-1,1]){
-  var e=new THREE.Mesh(new THREE.SphereGeometry(1.5,8,6),eyeM);e.position.set(s*5.2,2.5,5.5);H.add(e);
-  var brow=new THREE.Mesh(new THREE.SphereGeometry(2.1,8,6),LEVMAT);brow.scale.set(1.15,.5,.95);brow.position.set(s*5,3.9,4.4);H.add(brow);
-  var horn=new THREE.Mesh(new THREE.ConeGeometry(.8,3.2,4),LEVMAT);horn.position.set(s*2.9,7.3,3.2);horn.rotation.x=-.5;horn.rotation.z=s*.45;H.add(horn);
+  var e=new THREE.Mesh(new THREE.SphereGeometry(1.5,8,6),eyeM);e.position.set(s*5.2,2.5,5.5);HG.add(e);
+  var brow=new THREE.Mesh(new THREE.SphereGeometry(2.1,8,6),LEVMAT);brow.scale.set(1.15,.5,.95);brow.position.set(s*5,3.9,4.4);HG.add(brow);
+  var horn=new THREE.Mesh(new THREE.ConeGeometry(.8,3.2,4),LEVMAT);horn.position.set(s*2.9,7.3,3.2);horn.rotation.x=-.5;horn.rotation.z=s*.45;HG.add(horn);
  }
- LEV.jawT=new THREE.Mesh(new THREE.ConeGeometry(4.5,9.5,4),LEVMAT);LEV.jawT.scale.set(1.4,.5,1);LEV.jawT.rotation.x=Math.PI/2;LEV.jawT.position.set(0,-1.2,11.5);H.add(LEV.jawT);
- LEV.jawB=LEV.jawT.clone();LEV.jawB.position.y=-4.6;H.add(LEV.jawB);
+ LEV.jawT=new THREE.Mesh(new THREE.ConeGeometry(4.5,9.5,4),LEVMAT);LEV.jawT.scale.set(1.4,.5,1);LEV.jawT.rotation.x=Math.PI/2;LEV.jawT.position.set(0,-1.2,11.5);HG.add(LEV.jawT);
+ LEV.jawB=LEV.jawT.clone();LEV.jawB.position.y=-4.6;HG.add(LEV.jawB);
  var toothM=new THREE.MeshBasicMaterial({color:0xdfe8e8});
  for(i=0;i<10;i++){
   var th=new THREE.Mesh(new THREE.ConeGeometry(.55,2,4),toothM);
-  th.position.set(-6+i*1.3,-3.1,13.5-Math.abs(i-5)*.4);H.add(th);
-  var th2=th.clone();th2.position.y=1.1;th2.rotation.x=Math.PI;H.add(th2);
+  th.position.set(-6+i*1.3,-3.1,13.5-Math.abs(i-5)*.4);HG.add(th);
+  var th2=th.clone();th2.position.y=1.1;th2.rotation.x=Math.PI;HG.add(th2);
  }
  for(var s2 of [-1,1]){
-  var f=new THREE.Mesh(new THREE.ConeGeometry(3,9,4),LEVMAT);f.scale.set(.25,1,1.2);f.rotation.z=s2*.9;f.position.set(s2*9,-2,4);H.add(f);
+  var f=new THREE.Mesh(new THREE.ConeGeometry(3,9,4),LEVMAT);f.scale.set(.25,1,1.2);f.rotation.z=s2*.9;f.position.set(s2*9,-2,4);HG.add(f);
  }
  LEV.light=new THREE.PointLight(0x49e8ff,1.4,160);LEV.light.position.set(0,0,8);H.add(LEV.light);
 }
@@ -659,7 +668,7 @@ function resetLev(){
  LEV.state='idle';
  var head=LEV.segs[0];
  head.position.set(0,-520,2700);
- for(var i=1;i<LEV.segs.length;i++)LEV.segs[i].position.set(0,-520,2700-i*7.5);
+ for(var i=1;i<LEV.segs.length;i++)LEV.segs[i].position.set(0,-520,2700-i*13.5);
 }
 var levWant=new THREE.Vector3();
 function updateLev(dt,t){
@@ -715,7 +724,7 @@ function updateLev(dt,t){
  for(var i=1;i<LEV.segs.length;i++){
   var prev=LEV.segs[i-1].position,cur=LEV.segs[i].position;
   T1.copy(cur).sub(prev);var d=T1.length()||1;T1.multiplyScalar(1/d);
-  T5.copy(prev).addScaledVector(T1,7.5);
+  T5.copy(prev).addScaledVector(T1,13.5);
   T2.crossVectors(T1,UP);
   if(T2.lengthSq()<.001)T2.set(1,0,0);else T2.normalize();
   T5.addScaledVector(T2,Math.sin(t*1.7-i*.5)*LEV.amp*Math.min(1,i/7));
@@ -1053,14 +1062,14 @@ function demoPilot(dt,t,dtd){
   demoBreachSet=true;
   var bx3=P.pos.x+demoU.x*105-demoU.z*40,bz3=P.pos.z+demoU.z*105+demoU.x*40;
   LEV.segs[0].position.set(bx3,-26,bz3);
-  for(var bi4=1;bi4<LEV.segs.length;bi4++)LEV.segs[bi4].position.set(bx3,-30-bi4*1.5,bz3+bi4*7.5);
+  for(var bi4=1;bi4<LEV.segs.length;bi4++)LEV.segs[bi4].position.set(bx3,-30-bi4*2.5,bz3+bi4*13.5);
   LEV.state='idle';LEV.nextBreach=t+.5;
  }
  if(!demoLevNudge&&dtd>=39&&LEV.state==='chase'){
   demoLevNudge=true;
   var nx4=P.pos.x+demoU.x*85-demoU.z*45,nz4=P.pos.z+demoU.z*85+demoU.x*45;
   LEV.segs[0].position.set(nx4,P.pos.y-10,nz4);
-  for(var bi5=1;bi5<4;bi5++)LEV.segs[bi5].position.set(nx4,P.pos.y-12-bi5*2,nz4+bi5*7.5);
+  for(var bi5=1;bi5<4;bi5++)LEV.segs[bi5].position.set(nx4,P.pos.y-12-bi5*3,nz4+bi5*13.5);
  }
  if(!demoMoved1&&dtd>=13&&sea.dolphins.length){
   demoMoved1=true;
@@ -1195,7 +1204,7 @@ function updatePlayer(dt,t){
   var moving=dir.lengthSq()>.0001;
   if(moving)dir.normalize();
   var spd2=P.god?34:(underwater?(DEMO?30:15):11);
-  if(boost){spd2*=underwater?2.9:2.2;if(underwater&&moving&&Math.random()<dt*14)sfx.bubble();}
+  if(boost){spd2*=underwater?4.2:2.6;if(underwater&&moving&&Math.random()<dt*14)sfx.bubble();}
   if(P.food<20&&!P.god)spd2*=.7;
   T2.copy(dir).multiplyScalar(spd2);
   P.vel.lerp(T2,Math.min(1,dt*3.2));
