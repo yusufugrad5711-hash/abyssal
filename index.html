@@ -660,24 +660,26 @@ function makeJoe(){
  var furM=new THREE.MeshLambertMaterial({color:0xf5efe8,emissive:0xf5efe8,emissiveIntensity:.06});
  var darkM=new THREE.MeshLambertMaterial({color:0x232028});
  var i;
- var skirt=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),furM);skirt.scale.set(1.98,.4,1.02);skirt.position.y=.12;g.add(skirt);
- var body=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),furM);body.scale.set(1.9,.55,.95);body.position.y=.2;g.add(body);
+ var skirt=new THREE.Mesh(new THREE.SphereGeometry(.5,18,12),furM);skirt.scale.set(1.98,.4,1.02);skirt.position.y=.12;g.add(skirt);
+ var body=new THREE.Mesh(new THREE.SphereGeometry(.5,18,12),furM);body.scale.set(1.9,.68,.95);body.position.y=.2;g.add(body);
  for(i=0;i<28;i++){
-  var fx2=-.75+(i%7)*.25,fz2=Math.floor(i/7)*.2-.33+(i%2?.04:0);
-  var pp=new THREE.Mesh(new THREE.ConeGeometry(.045,.15,4),furM);
-  pp.position.set(fx2,.47,fz2);pp.rotation.x=rnd(-.3,.3);pp.rotation.z=rnd(-.3,.3);g.add(pp);
+  var fx2=-.69+(i%7)*.23,fz2=Math.floor(i/7)*.17-.26+(i%2?.04:0);
+  var rr=(fx2/.95)*(fx2/.95)+(fz2/.475)*(fz2/.475);if(rr>.92){var cf=Math.sqrt(.92/rr);fx2*=cf;fz2*=cf;rr=.92;}
+  var pp=new THREE.Mesh(new THREE.ConeGeometry(.045,.16,4),furM);
+  pp.position.set(fx2,.2+.34*Math.sqrt(1-rr)-.03,fz2);pp.rotation.x=rnd(-.3,.3);pp.rotation.z=rnd(-.3,.3);g.add(pp);
  }
  for(i=0;i<4;i++){
   var bs=new THREE.Mesh(new THREE.SphereGeometry(.05,5,4),darkM);
-  bs.scale.set(1,.5,.7);bs.position.set(-.5+i*.35,.5,i%2?.27:-.27);g.add(bs);
+  bs.scale.set(1,.5,.7);var sx=-.5+i*.35,sz=i%2?.27:-.27,sr=(sx/.95)*(sx/.95)+(sz/.475)*(sz/.475);if(sr>.88){var sc=Math.sqrt(.88/sr);sx*=sc;sz*=sc;sr=.88;}
+  bs.position.set(sx,.2+.34*Math.sqrt(1-sr)+.015,sz);g.add(bs);
  }
  for(i=0;i<2;i++){
   var rp=new THREE.Mesh(new THREE.ConeGeometry(.07,.3,5),darkM);rp.position.set(.95,.55,i?.12:-.12);rp.rotation.z=-.55;g.add(rp);
-  var ey=new THREE.Mesh(new THREE.SphereGeometry(.03,5,4),darkM);ey.position.set(.86,.34,i?.3:-.3);g.add(ey);
+  var ey=new THREE.Mesh(new THREE.SphereGeometry(.03,5,4),darkM);ey.position.set(.8,.3,i?.15:-.15);g.add(ey);
  }
- var slit=new THREE.Mesh(new THREE.BoxGeometry(.014,.032,.2),darkM);slit.position.set(.89,.12,0);g.add(slit);
- var pinkM=new THREE.MeshLambertMaterial({color:0xf79ac0});
- var dot=new THREE.Mesh(new THREE.SphereGeometry(.055,6,4),pinkM);dot.scale.set(.9,.45,.9);dot.position.set(-.6,-.07,0);g.add(dot);
+ var slit=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.16,6),darkM);slit.rotation.x=Math.PI/2;slit.position.set(.955,.22,0);g.add(slit);
+ var pinkM=new THREE.MeshLambertMaterial({color:0xff4fa8,emissive:0xff4fa8,emissiveIntensity:.35});
+ var dot=new THREE.Mesh(new THREE.BoxGeometry(.28,.045,.055),pinkM);dot.position.set(-.6,-.082,0);g.add(dot);
  var pl=new THREE.Group();pl.position.set(-.8,.34,0);g.add(pl);
  for(i=0;i<7;i++){
   var ga=i/7*6.283;
@@ -1562,25 +1564,28 @@ function updateCreatures(dt,t){
    JOE.flipT-=dt;
    var fk=(JOE.flipD-JOE.flipT)*3;fk=fk>1?1:fk;
    if(JOE.flipT<.7)fk=JOE.flipT/.7;
-   JOE.g.rotation.z=(Math.PI+Math.sin(t*10)*.3)*fk;
+   JOE.g.rotation.z=(Math.PI-.08+Math.sin(t*10)*.3)*fk;
    JOE.g.rotation.x=Math.sin(t*6.3)*.18*fk;
   }else{
-   JOE.g.rotation.z=Math.sin(t*4.5+JOE.phase)*.2;
+   JOE.g.rotation.z=Math.sin(t*4.5+JOE.phase)*.2-.08;
    JOE.g.rotation.x=Math.sin(t*3.4+JOE.phase)*.1;
   }
-  if(!JOE.poopT)JOE.poopT=20+Math.random()*40;JOE.poopT-=dt;
+  if(JOE.poopT===undefined)JOE.poopT=20+Math.random()*40;JOE.poopT-=dt;
   if(JOE.poopT<=0){JOE.poopT=25+Math.random()*40;
    var pax=new THREE.Vector3(0,-1,0).applyQuaternion(JOE.g.quaternion);pax.x+=rnd(-.15,.15);pax.z+=rnd(-.15,.15);pax.normalize();
-   var pel=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,1.25,6),new THREE.MeshLambertMaterial({color:0xf79ac0}));
+   var pel=new THREE.Group();
+   pel.add(new THREE.Mesh(new THREE.CylinderGeometry(.05,.085,1.25,10),new THREE.MeshLambertMaterial({color:0xf79ac0})));
+   var pcap=new THREE.Mesh(new THREE.SphereGeometry(.062,8,6),new THREE.MeshLambertMaterial({color:0xe8448f}));pcap.scale.set(.82,.6,.82);pcap.position.y=.66;pel.add(pcap);
+   for(var pr=0;pr<3;pr++){var ring=new THREE.Mesh(new THREE.TorusGeometry(.062+pr*.011,.012,6,12),new THREE.MeshLambertMaterial({color:0xe8448f}));ring.rotation.x=Math.PI/2;ring.position.y=.32-pr*.42;pel.add(ring);}
    pel.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),pax);
    scene.add(pel);
-   POOPS.push({m:pel,t:5,axis:pax});
+   POOPS.push({m:pel,t:5,axis:pax,q:pel.quaternion.clone()});
   }
   for(var pi=POOPS.length-1;pi>=0;pi--){var po=POOPS[pi];po.t-=dt;
    var pe=5-po.t;var ps=pe<2?pe/2:(pe<3?1:(pe<5?1-(pe-3)/2:0));if(ps<.02)ps=.02;
    var pdw=new THREE.Vector3();JOE.dot.getWorldPosition(pdw);
    po.m.position.copy(pdw).addScaledVector(po.axis,.62*ps);
-   po.m.scale.y=ps;
+   po.m.scale.y=ps;po.m.quaternion.copy(po.q);po.m.rotateZ(Math.sin(t*7+pi)*.08);
    if(po.t<=0){scene.remove(po.m);POOPS.splice(pi,1);}}
  }
  for(i=0;i<sea.crabs.length;i++){
