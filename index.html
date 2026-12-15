@@ -816,16 +816,17 @@ function updateLev(dt,t){
   var bdx=P.pos.x-head.position.x,bdz=P.pos.z-head.position.z,bdl=Math.sqrt(bdx*bdx+bdz*bdz)||1;
   var bpx=-bdz/bdl,bpz=bdx/bdl;
   head.position.set(P.pos.x+bdx/bdl*25+bpx*95,-32,P.pos.z+bdz/bdl*25+bpz*95);
-  LEV.bvx=bdx/bdl*20;LEV.bvz=bdz/bdl*20;LEV.bvy=31;
+  LEV.bvx=bdx/bdl*20;LEV.bvz=bdz/bdl*20;LEV.bvy=31;LEV.wasAir=false;
  }
  if(LEV.state==='breach'){
   var bph=t-LEV.breachT;
   head.position.x+=LEV.bvx*dt;head.position.y+=LEV.bvy*dt;head.position.z+=LEV.bvz*dt;
   if(head.position.y>-1.5)LEV.bvy-=27*dt;else LEV.bvy-=5*dt;
   if(!LEV.splashDone&&head.position.y>-.5&&head.position.y<1){LEV.splashDone=true;sfx.splash();LEV.ring.position.set(head.position.x,.6,head.position.z);LEV.ringT=t;}
+  if(head.position.y>.5)LEV.wasAir=true;
   T1.set(LEV.bvx,LEV.bvy,LEV.bvz);T3.copy(head.position).add(T1);head.lookAt(T3);
   target=head.position;speed=0;
-  if(bph>8||(bph>3.5&&head.position.y<-45)){LEV.state='idle';LEV.nextBreach=t+rnd(55,120);}
+  if((LEV.wasAir&&head.position.y<-45)||bph>25){LEV.state='idle';LEV.nextBreach=t+rnd(55,120);}
  }
  else if(LEV.state==='chase'){
   target=P.pos;speed=23;
@@ -1078,6 +1079,15 @@ addEventListener('keydown',function(e){
   else{makeJoe();msg('joe the nudibranch joins you. he follows wherever you swim',3.5);sfx.god();}
  }
  if(e.code==='KeyE')tryEat();
+ if(e.code==='Digit1'||e.code==='Numpad1'){
+  if(LEV.state!=='breach'){
+   var hd=LEV.segs[0].position;
+   var jdx=P.pos.x-hd.x,jdz=P.pos.z-hd.z,jdl=Math.sqrt(jdx*jdx+jdz*jdz)||1;
+   LEV.state='breach';LEV.breachT=T;LEV.splashDone=false;LEV.wasAir=false;
+   LEV.bvx=jdx/jdl*60;LEV.bvz=jdz/jdl*60;LEV.bvy=72;
+   sfx.roar();msg('you summon the leviathan. IT LAUNCHES',4);
+  }
+ }
  if(e.code==='KeyL'){
   var lh2=LEV.segs[0].position,la2=rnd(0,6.28);
   P.pos.set(lh2.x+Math.cos(la2)*34,0,lh2.z+Math.sin(la2)*34);
@@ -1519,16 +1529,16 @@ function updateCreatures(dt,t){
  }
  if(JOE){
   var jspd=P.vel.length(),jtx,jtz;
-  if(jspd>.5){JOEV.set(P.vel.x,0,P.vel.z).normalize();jtx=P.pos.x-JOEV.x*3.8;jtz=P.pos.z-JOEV.z*3.8;}
+  if(jspd>.5){(JOEV||(JOEV=new THREE.Vector3())).set(P.vel.x,0,P.vel.z).normalize();jtx=P.pos.x-JOEV.x*3.8;jtz=P.pos.z-JOEV.z*3.8;}
   else{
    var jdx=JOE.g.position.x-P.pos.x,jdz=JOE.g.position.z-P.pos.z,jdd=Math.sqrt(jdx*jdx+jdz*jdz)||1;
    if(jdd>6){jtx=P.pos.x+jdx/jdd*2.5;jtz=P.pos.z+jdz/jdd*2.5;}else{jtx=JOE.g.position.x;jtz=JOE.g.position.z;}
   }
   var jy=P.pos.y+1.3+Math.sin(t*2+JOE.phase)*.35;
-  var jh=heightAt(jx,jz);if(jy<jh+1)jy=jh+1;
-  JOE.g.position.x+=(jx-JOE.g.position.x)*Math.min(1,dt*2.2);
+  var jh=heightAt(jtx,jtz);if(jy<jh+1)jy=jh+1;
+  JOE.g.position.x+=(jtx-JOE.g.position.x)*Math.min(1,dt*2.2);
   JOE.g.position.y+=(jy-JOE.g.position.y)*Math.min(1,dt*2.2);
-  JOE.g.position.z+=(jz-JOE.g.position.z)*Math.min(1,dt*2.2);
+  JOE.g.position.z+=(jtz-JOE.g.position.z)*Math.min(1,dt*2.2);
   var jd=JOE.g.position.distanceTo(P.pos);
   if(jd>130){JOE.g.position.copy(P.pos);JOE.g.position.x+=rnd(-6,6);JOE.g.position.z+=rnd(-6,6);JOE.g.position.y+=2;}
   var ja=Math.atan2(-(P.pos.z-JOE.g.position.z),P.pos.x-JOE.g.position.x);
