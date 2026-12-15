@@ -586,20 +586,23 @@ function makeNudi(fx,fz){
  var g=new THREE.Group();
  var col=NUDCOLS[Math.floor(rnd(0,4))];
  var mat=new THREE.MeshLambertMaterial({color:col,emissive:col,emissiveIntensity:.08});
- var body=new THREE.Mesh(new THREE.SphereGeometry(.22,9,7),mat);body.scale.set(1,.5,1.8);body.position.y=.14;g.add(body);
  var wm=new THREE.MeshLambertMaterial({color:0xfff4e6});
  var j;
- for(j=0;j<5;j++){
-  var dotm=new THREE.Mesh(EYE_W,wm);dotm.scale.setScalar(1.1);
-  dotm.position.set((j%2?.12:-.12),.24,-.3+Math.floor(j/2)*.22);
-  g.add(dotm);
+ var skirt=new THREE.Mesh(new THREE.SphereGeometry(.25,10,7),wm);skirt.scale.set(1.06,.3,1.85);skirt.position.y=.09;g.add(skirt);
+ var body=new THREE.Mesh(new THREE.SphereGeometry(.24,10,7),mat);body.scale.set(1,.38,1.75);body.position.y=.15;g.add(body);
+ for(j=0;j<3;j++){
+  var sp=new THREE.Mesh(new THREE.SphereGeometry(.035,5,4),wm);
+  sp.position.set(rnd(-.14,.14),.255,rnd(-.3,.3));g.add(sp);
  }
- for(j=0;j<2;j++){var rh=new THREE.Mesh(new THREE.ConeGeometry(.04,.18,4),wm);rh.position.set((j?.09:-.09),.36,.3);rh.rotation.x=-.4;g.add(rh);}
+ for(j=0;j<2;j++){
+  var rh=new THREE.Mesh(new THREE.ConeGeometry(.035,.16,5),mat);rh.position.set((j?.09:-.09),.3,.33);rh.rotation.x=-.5;g.add(rh);
+  var ey=new THREE.Mesh(EYE_W,wm);ey.scale.setScalar(.55);ey.position.set((j?.16:-.16),.24,.24);g.add(ey);
+ }
  for(j=0;j<6;j++){
-  var gl2=new THREE.Mesh(new THREE.ConeGeometry(.035,.2,4),wm);
   var ga2=-.4+j*.5;
-  gl2.position.set(Math.sin(ga2)*.12,.3,-.42);
-  gl2.rotation.z=Math.sin(ga2)*.6;gl2.rotation.x=-.5;
+  var gl2=new THREE.Mesh(new THREE.ConeGeometry(.03,.22,4),wm);
+  gl2.position.set(Math.sin(ga2)*.1,.28,-.5);
+  gl2.rotation.z=Math.sin(ga2)*.7;gl2.rotation.x=-.6;
   g.add(gl2);
  }
  g.position.set(x,hh+.02,z);g.rotation.y=rnd(0,6.28);scene.add(g);
@@ -624,15 +627,11 @@ function makeNudiGuy(){
  var hatM=new THREE.MeshLambertMaterial({color:0x14141d});
  var bandM=new THREE.MeshLambertMaterial({color:0x2ea8ff,emissive:0x2ea8ff,emissiveIntensity:.35});
  var i;
- var marg=new THREE.Mesh(new THREE.SphereGeometry(1,12,9),white);marg.scale.set(3.5,.5,1.7);marg.position.y=0;g.add(marg);
- var body=new THREE.Mesh(new THREE.SphereGeometry(1,12,9),blue);body.scale.set(3.25,.95,1.5);body.position.y=.5;g.add(body);
- var headb=new THREE.Mesh(new THREE.SphereGeometry(.62,9,8),blue);headb.scale.set(1.1,.95,1.05);headb.position.set(2.9,.85,0);g.add(headb);
- for(i=0;i<2;i++){
-  var st=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),navy);st.scale.set(2.5,.05,.1);st.position.set(.1,1.32,i?.42:-.42);g.add(st);
- }
- var spotX=[2.2,1.4,.6,-.2,-1,-1.8];
- for(i=0;i<6;i++){
-  var sp=new THREE.Mesh(new THREE.SphereGeometry(.11,6,5),navy);sp.scale.set(1,.5,.7);sp.position.set(spotX[i],1.3+(i%2)*.06,i%2?.15:-.15);g.add(sp);
+ var marg=new THREE.Mesh(new THREE.SphereGeometry(1,12,9),white);marg.scale.set(3.6,.55,1.8);marg.position.y=0;g.add(marg);
+ var body=new THREE.Mesh(new THREE.SphereGeometry(1,12,9),blue);body.scale.set(3.3,.72,1.55);body.position.y=.44;g.add(body);
+ var headb=new THREE.Mesh(new THREE.SphereGeometry(.6,9,8),blue);headb.scale.set(1.05,.8,1);headb.position.set(3,.7,0);g.add(headb);
+ for(i=0;i<12;i++){
+  var sp=new THREE.Mesh(new THREE.SphereGeometry(.13,6,5),navy);sp.scale.set(1,.45,.75);sp.position.set(rnd(-2.6,2.4),1.12,rnd(-1,1));g.add(sp);
  }
  for(i=0;i<2;i++){
   var rp=new THREE.Mesh(new THREE.ConeGeometry(.14,.8,6),blue);rp.position.set(3.5,1.5,i?.4:-.4);rp.rotation.z=-.8;g.add(rp);
@@ -647,7 +646,7 @@ function makeNudiGuy(){
   gp.rotation.z=Math.cos(ga)*.75;gp.rotation.x=-Math.sin(ga)*.75;
   pl.add(gp);
  }
- var hat=new THREE.Group();hat.position.set(2.5,1.62,0);hat.rotation.z=.08;g.add(hat);
+ var hat=new THREE.Group();hat.position.set(2.7,1.45,0);hat.rotation.z=.08;g.add(hat);
  var brim=new THREE.Mesh(new THREE.CylinderGeometry(.72,.72,.06,16),hatM);hat.add(brim);
  var crown=new THREE.Mesh(new THREE.CylinderGeometry(.46,.5,.85,16),hatM);crown.position.y=.45;hat.add(crown);
  var band=new THREE.Mesh(new THREE.CylinderGeometry(.51,.51,.14,16),bandM);band.position.y=.2;hat.add(band);
@@ -658,41 +657,39 @@ makeNudiGuy();
 var JOE=null,JOEV=null;
 function makeJoe(){
  var g=new THREE.Group();
- var bodyM=new THREE.MeshLambertMaterial({color:0x8f5cff,emissive:0x8f5cff,emissiveIntensity:.12});
- var whiteM=new THREE.MeshLambertMaterial({color:0xfff8f0});
- var pinkM=new THREE.MeshLambertMaterial({color:0xff5c8a,emissive:0xff5c8a,emissiveIntensity:.08});
- var goldM=new THREE.MeshLambertMaterial({color:0xffd23e,emissive:0xffd23e,emissiveIntensity:.1});
- var darkM=new THREE.MeshLambertMaterial({color:0x2b2333});
+ var furM=new THREE.MeshLambertMaterial({color:0xf5efe8,emissive:0xf5efe8,emissiveIntensity:.06});
+ var darkM=new THREE.MeshLambertMaterial({color:0x232028});
  var i;
- var marg=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),whiteM);marg.scale.set(1.95,.32,.88);marg.position.y=0;g.add(marg);
- var body=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),bodyM);body.scale.set(1.88,.58,.78);body.position.y=.12;g.add(body);
- var head=new THREE.Mesh(new THREE.SphereGeometry(.26,8,7),bodyM);head.scale.set(1,.8,1);head.position.set(.78,.2,0);g.add(head);
- for(i=0;i<12;i++){
-  var cx=.58-i*.13,cm=i%3===0?pinkM:(i%3===1?goldM:whiteM);
-  var c=new THREE.Mesh(new THREE.ConeGeometry(.075,.3,5),cm);
-  c.position.set(cx,.44,0);c.rotation.z=.55;g.add(c);
+ var skirt=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),furM);skirt.scale.set(1.98,.4,1.02);skirt.position.y=.12;g.add(skirt);
+ var body=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),furM);body.scale.set(1.9,.55,.95);body.position.y=.2;g.add(body);
+ for(i=0;i<28;i++){
+  var fx2=-.75+(i%7)*.25,fz2=Math.floor(i/7)*.2-.33+(i%2?.04:0);
+  var pp=new THREE.Mesh(new THREE.ConeGeometry(.045,.15,4),furM);
+  pp.position.set(fx2,.47,fz2);pp.rotation.x=rnd(-.3,.3);pp.rotation.z=rnd(-.3,.3);g.add(pp);
+ }
+ for(i=0;i<4;i++){
+  var bs=new THREE.Mesh(new THREE.SphereGeometry(.05,5,4),darkM);
+  bs.scale.set(1,.5,.7);bs.position.set(-.5+i*.35,.5,i%2?.27:-.27);g.add(bs);
  }
  for(i=0;i<2;i++){
-  var rp=new THREE.Mesh(new THREE.ConeGeometry(.05,.3,5),bodyM);rp.position.set(1.02,.5,i?.09:-.09);rp.rotation.z=-.75;g.add(rp);
-  var rt=new THREE.Mesh(new THREE.SphereGeometry(.05,5,4),goldM);rt.position.set(1.13,.63,i?.09:-.09);g.add(rt);
-  var ey=new THREE.Mesh(new THREE.SphereGeometry(.028,5,4),darkM);ey.position.set(.95,.22,i?.2:-.2);g.add(ey);
+  var rp=new THREE.Mesh(new THREE.ConeGeometry(.07,.3,5),darkM);rp.position.set(.95,.55,i?.12:-.12);rp.rotation.z=-.55;g.add(rp);
+  var ey=new THREE.Mesh(new THREE.SphereGeometry(.03,5,4),darkM);ey.position.set(.86,.34,i?.3:-.3);g.add(ey);
  }
- var pl=new THREE.Group();pl.position.set(-.68,.32,0);g.add(pl);
- for(i=0;i<8;i++){
-  var ga=i/8*6.283;
-  var gp=new THREE.Mesh(new THREE.ConeGeometry(.045,.24,4),i%2?pinkM:whiteM);
-  gp.position.set(Math.cos(ga)*.07,Math.abs(Math.sin(ga))*.03,Math.sin(ga)*.07);
-  gp.rotation.z=Math.cos(ga)*.8;gp.rotation.x=-Math.sin(ga)*.8;
+ var pl=new THREE.Group();pl.position.set(-.8,.34,0);g.add(pl);
+ for(i=0;i<7;i++){
+  var ga=i/7*6.283;
+  var gp=new THREE.Mesh(new THREE.ConeGeometry(.05,.28,4),furM);
+  gp.position.set(Math.cos(ga)*.09,Math.abs(Math.sin(ga))*.03,Math.sin(ga)*.09);
+  gp.rotation.z=Math.cos(ga)*.75;gp.rotation.x=-Math.sin(ga)*.75;
   pl.add(gp);
  }
  g.scale.set(1.15,1.15,1.15);
  JOE={g:g,phase:rnd(0,6.28)};
  camera.getWorldDirection(JOEV||(JOEV=new THREE.Vector3()));JOEV.y=0;JOEV.normalize();
- g.position.copy(P.pos).addScaledVector(JOEV,6);
- g.position.y=Math.max(P.pos.y+1.2,heightAt(g.position.x,g.position.z)+1.6);
+ g.position.copy(P.pos).addScaledVector(JOEV,5);
+ g.position.y=Math.max(P.pos.y-.6,heightAt(g.position.x,g.position.z)+.7);
  scene.add(g);
 }
-
 var CRMAT=new THREE.MeshLambertMaterial({color:0xc0392b});
 function makeCrab(fx,fz){
  var x,z;
@@ -729,7 +726,7 @@ function makeGull(){
 for(i=0;i<20;i++)makeGull();
 
 /* ---------- leviathan ---------- */
-var LEV={segs:[],state:'idle',roarT:-99,amp:1.8,open:0,nextBreach:60,ringT:-99};
+var LEV={segs:[],state:'idle',roarT:-99,amp:1.8,open:0,nextBreach:60,ringT:-99,deepUntil:0,99};
 var LEVMAT=new THREE.MeshLambertMaterial({color:0x101a26});
 var LEVGLOW=new THREE.MeshBasicMaterial({color:0x49e8ff});
 function buildLev(){
@@ -809,7 +806,7 @@ function updateLev(dt,t){
   var ha=rnd(0,6.28);
   LEV.segs[0].position.set(P.pos.x+Math.cos(ha)*380,Math.max(-980,P.pos.y-40),P.pos.z+Math.sin(ha)*380);
  }
- if(!wantChase&&LEV.state==='chase'){LEV.state='idle';msg('the deep goes quiet again',4);}
+ if(!wantChase&&LEV.state==='chase'){LEV.state='idle';LEV.deepUntil=t+22;msg('the deep goes quiet again',4);}
  var speed,target;
  if(LEV.state==='idle'&&t>LEV.nextBreach&&dist<950&&P.pos.y>-90&&!wantChase){
   LEV.state='breach';LEV.breachT=t;LEV.splashDone=false;sfx.roar();msg('SOMETHING ENORMOUS SURFACES NEARBY',4);
@@ -826,16 +823,18 @@ function updateLev(dt,t){
   if(head.position.y>.5)LEV.wasAir=true;
   T1.set(LEV.bvx,LEV.bvy,LEV.bvz);T3.copy(head.position).add(T1);head.lookAt(T3);
   target=head.position;speed=0;
-  if((LEV.wasAir&&head.position.y<-45)||bph>25){LEV.state='idle';LEV.nextBreach=t+rnd(55,120);}
+  if((LEV.wasAir&&head.position.y<-45)||bph>25){LEV.state='idle';LEV.nextBreach=t+rnd(55,120);LEV.deepUntil=t+22;}
  }
  else if(LEV.state==='chase'){
   target=P.pos;speed=23;
   if(t-LEV.roarT>7){sfx.roar();LEV.roarT=t;}
   if(dist<17&&!P.god)caught();
  }else if(LEV.state==='idle'){
+  if(t<LEV.deepUntil){levWant.set(head.position.x*1.2,-460,head.position.z*1.2);target=levWant;speed=13;}
+  else{
   var wr=2800+700*Math.sin(t*.011+2),wrx=Math.cos(t*.03)*wr,wrz=Math.sin(t*.03)*wr;
   levWant.set(wrx,Math.max(-880,Math.min(-140,heightAt(wrx,wrz)+55)),wrz);
-  target=levWant;speed=9;
+  target=levWant;speed=9;}
   if(P.god&&dist<420){
    T3.copy(head.position).sub(P.pos).normalize();
    target=T3.multiplyScalar(600).add(head.position);speed=17;
@@ -846,7 +845,7 @@ function updateLev(dt,t){
  T2.crossVectors(T1,UP).normalize();
  T4.copy(T1).multiplyScalar(speed).add(T2.multiplyScalar(Math.sin(t*1.4)*speed*.3));
  head.position.addScaledVector(T4,dt);
- if(LEV.state!=='breach')head.position.y=clamp(head.position.y,heightAt(head.position.x,head.position.z)+22,-880);
+ if(LEV.state!=='breach')head.position.y=Math.max(head.position.y,-880);
  pushOutRocks();
  var B=MAP/2-500;
  head.position.x=clamp(head.position.x,-B,B);head.position.z=clamp(head.position.z,-B,B);
@@ -1534,8 +1533,8 @@ function updateCreatures(dt,t){
    var jdx=JOE.g.position.x-P.pos.x,jdz=JOE.g.position.z-P.pos.z,jdd=Math.sqrt(jdx*jdx+jdz*jdz)||1;
    if(jdd>6){jtx=P.pos.x+jdx/jdd*2.5;jtz=P.pos.z+jdz/jdd*2.5;}else{jtx=JOE.g.position.x;jtz=JOE.g.position.z;}
   }
-  var jy=P.pos.y+1.3+Math.sin(t*2+JOE.phase)*.35;
-  var jh=heightAt(jtx,jtz);if(jy<jh+1)jy=jh+1;
+  var jy=P.pos.y-.7+Math.sin(t*2+JOE.phase)*.3;
+  var jh=heightAt(jtx,jtz);if(jy<jh+.7)jy=jh+.7;
   JOE.g.position.x+=(jtx-JOE.g.position.x)*Math.min(1,dt*2.2);
   JOE.g.position.y+=(jy-JOE.g.position.y)*Math.min(1,dt*2.2);
   JOE.g.position.z+=(jtz-JOE.g.position.z)*Math.min(1,dt*2.2);
@@ -1640,7 +1639,7 @@ function updateLabels(t){
   labelCD[k]=t+15;msg(txt,2.5);
  }
  if(NUDIGUY&&NUDIGUY.g.position.distanceTo(P.pos)<45)say('nudiguy','the chromodoris willani tips its top hat: hiii');
- else if(JOE&&JOE.g.position.distanceTo(P.pos)<12)say('joe','joe the nudibranch: blub blub!');
+ else if(JOE&&JOE.g.position.distanceTo(P.pos)<12){var JOEL=['blub blub!','i am fluf','bunny of the sea reporting for duty','have you seen the leviathan? scary guy','water is cold today','joe is thinking about shrimp','nudi life best life','im not a rabbit. im a SLUG','you smell like kelp'];say('joe',JOEL[Math.floor(Math.random()*JOEL.length)]);}
  else if(near(sea.octos,15))say('octopussy','an octopussy!');
  else if(near(sea.nudis,10))say('nudibranch','a little nudibranch');
  else if(near(sea.sharks,40))say('shark','a shark is circling nearby');
