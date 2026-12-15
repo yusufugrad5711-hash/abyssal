@@ -657,34 +657,50 @@ makeNudiGuy();
 var JOE=null,JOEV=null;
 function makeJoe(){
  var g=new THREE.Group();
- var furM=new THREE.MeshLambertMaterial({color:0xf5efe8,emissive:0xf5efe8,emissiveIntensity:.06});
- var darkM=new THREE.MeshLambertMaterial({color:0x232028});
- var i;
- var skirt=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),furM);skirt.scale.set(1.98,.4,1.02);skirt.position.y=.12;g.add(skirt);
- var body=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),furM);body.scale.set(1.9,.55,.95);body.position.y=.2;g.add(body);
- for(i=0;i<28;i++){
-  var fx2=-.75+(i%7)*.25,fz2=Math.floor(i/7)*.2-.33+(i%2?.04:0);
-  var pp=new THREE.Mesh(new THREE.ConeGeometry(.045,.15,4),furM);
-  pp.position.set(fx2,.47,fz2);pp.rotation.x=rnd(-.3,.3);pp.rotation.z=rnd(-.3,.3);g.add(pp);
+ var furM=new THREE.MeshLambertMaterial({color:0xf7f2ea,emissive:0xf7f2ea,emissiveIntensity:.05});
+ var furM2=new THREE.MeshLambertMaterial({color:0xe9e1d3});
+ var darkM=new THREE.MeshLambertMaterial({color:0x1d1a20});
+ var i,k;
+ var skirt=new THREE.Mesh(new THREE.SphereGeometry(.5,14,10),furM);skirt.scale.set(2.05,.3,1.05);skirt.position.y=.1;g.add(skirt);
+ var body=new THREE.Mesh(new THREE.SphereGeometry(.5,14,10),furM);body.scale.set(1.95,.5,1);body.position.y=.18;g.add(body);
+ for(i=0;i<64;i++){
+  var fa=rnd(0,6.28),fr=Math.sqrt(rnd(0,1));
+  var fx2=Math.cos(fa)*fr*.95,fz2=Math.sin(fa)*fr*.48;
+  var hgt=rnd(.05,.11),rad=rnd(.02,.035);
+  var pp=new THREE.Mesh(new THREE.ConeGeometry(rad,hgt,4),furM2);
+  pp.position.set(fx2,.4+hgt*.4,fz2);pp.rotation.x=rnd(-.4,.4);pp.rotation.z=rnd(-.4,.4);g.add(pp);
  }
- for(i=0;i<4;i++){
-  var bs=new THREE.Mesh(new THREE.SphereGeometry(.05,5,4),darkM);
-  bs.scale.set(1,.5,.7);bs.position.set(-.5+i*.35,.5,i%2?.27:-.27);g.add(bs);
+ var sp=[[-.62,.16,.3],[-.62,.16,-.3],[-.05,.16,.47],[-.05,.16,-.47],[.5,.18,.3],[.5,.18,-.3]];
+ for(i=0;i<6;i++){
+  var bs=new THREE.Mesh(new THREE.SphereGeometry(.045,6,5),darkM);
+  bs.scale.set(1.4,.4,.8);bs.position.set(sp[i][0],sp[i][1],sp[i][2]);g.add(bs);
  }
  for(i=0;i<2;i++){
-  var rp=new THREE.Mesh(new THREE.ConeGeometry(.07,.3,5),darkM);rp.position.set(.95,.55,i?.12:-.12);rp.rotation.z=-.55;g.add(rp);
-  var ey=new THREE.Mesh(new THREE.SphereGeometry(.03,5,4),darkM);ey.position.set(.86,.34,i?.3:-.3);g.add(ey);
+  var rpG=new THREE.Group();rpG.position.set(.92,.4,i?.14:-.14);g.add(rpG);
+  for(k=0;k<5;k++){
+   var rs=new THREE.Mesh(new THREE.SphereGeometry(.055,6,5),darkM);
+   rs.scale.set(.9,1.05,.9);rs.position.y=k*.075;rs.rotation.x=(k-2)*.18;rpG.add(rs);
+  }
+  var rtip=new THREE.Mesh(new THREE.ConeGeometry(.035,.12,5),darkM);rtip.position.y=.42;rtip.rotation.x=-.5;rpG.add(rtip);
+  rpG.rotation.x=i?.12:-.12;rpG.rotation.z=-.35;
  }
- var pl=new THREE.Group();pl.position.set(-.8,.34,0);g.add(pl);
- for(i=0;i<7;i++){
-  var ga=i/7*6.283;
-  var gp=new THREE.Mesh(new THREE.ConeGeometry(.05,.28,4),furM);
-  gp.position.set(Math.cos(ga)*.09,Math.abs(Math.sin(ga))*.03,Math.sin(ga)*.09);
-  gp.rotation.z=Math.cos(ga)*.75;gp.rotation.x=-Math.sin(ga)*.75;
+ for(i=0;i<2;i++){
+  var ey=new THREE.Mesh(new THREE.SphereGeometry(.038,6,5),darkM);
+  ey.position.set(.82,.42,i?.16:-.16);g.add(ey);
+ }
+ var moG=new THREE.Group();moG.position.set(.93,.3,0);g.add(moG);
+ var mo=new THREE.Mesh(new THREE.TorusGeometry(.06,.011,4,10,2.2),darkM);
+ mo.rotation.z=-2.77;moG.add(mo);moG.rotation.y=Math.PI/2;
+ var pl=new THREE.Group();pl.position.set(-.85,.3,0);g.add(pl);
+ for(i=0;i<8;i++){
+  var ga=i/8*6.283;
+  var gp=new THREE.Mesh(new THREE.ConeGeometry(.045,.3,4),furM2);
+  gp.position.set(Math.cos(ga)*.1,.03,Math.sin(ga)*.1);
+  gp.rotation.z=Math.cos(ga)*.9;gp.rotation.x=-Math.sin(ga)*.9;
   pl.add(gp);
  }
  g.scale.set(1.15,1.15,1.15);
- JOE={g:g,phase:rnd(0,6.28)};
+ JOE={g:g,phase:rnd(0,6.28),flipT:0,flipD:3.4};
  camera.getWorldDirection(JOEV||(JOEV=new THREE.Vector3()));JOEV.y=0;JOEV.normalize();
  g.position.copy(P.pos).addScaledVector(JOEV,5);
  g.position.y=Math.max(P.pos.y-.6,heightAt(g.position.x,g.position.z)+.7);
@@ -1086,6 +1102,12 @@ addEventListener('keydown',function(e){
    LEV.bvx=jdx/jdl*60;LEV.bvz=jdz/jdl*60;LEV.bvy=72;
    sfx.roar();msg('you summon the leviathan. IT LAUNCHES',4);
   }
+ }
+ if(e.code==='Digit2'||e.code==='Numpad2'){
+  if(JOE){
+   if(JOE.flipT<=0){JOE.flipT=JOE.flipD;msg('joe flops onto his back',2.5);if(JOE.g.position.distanceTo(P.pos)<12)say('joe','belly up!!');}
+   else{msg('joe is already belly-up',2);}
+  }else{msg('press J first to summon joe',2.5);}
  }
  if(e.code==='KeyL'){
   var lh2=LEV.segs[0].position,la2=rnd(0,6.28);
@@ -1542,7 +1564,16 @@ function updateCreatures(dt,t){
   if(jd>130){JOE.g.position.copy(P.pos);JOE.g.position.x+=rnd(-6,6);JOE.g.position.z+=rnd(-6,6);JOE.g.position.y+=2;}
   var ja=Math.atan2(-(P.pos.z-JOE.g.position.z),P.pos.x-JOE.g.position.x);
   JOE.g.rotation.y+=(ja-JOE.g.rotation.y)*Math.min(1,dt*4);
-  JOE.g.rotation.z=Math.sin(t*3.5+JOE.phase)*.06;
+  if(JOE.flipT>0){
+   JOE.flipT-=dt;
+   var fk=(JOE.flipD-JOE.flipT)*3;fk=fk>1?1:fk;
+   if(JOE.flipT<.7)fk=JOE.flipT/.7;
+   JOE.g.rotation.z=(Math.PI+Math.sin(t*10)*.3)*fk;
+   JOE.g.rotation.x=Math.sin(t*6.3)*.18*fk;
+  }else{
+   JOE.g.rotation.z=Math.sin(t*3.5+JOE.phase)*.06;
+   JOE.g.rotation.x*=Math.max(0,1-dt*4);
+  }
  }
  for(i=0;i<sea.crabs.length;i++){
   var cr=sea.crabs[i];
