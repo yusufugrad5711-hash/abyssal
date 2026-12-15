@@ -618,76 +618,41 @@ function makeNudiGuy(){
  }
  if(best===null)return;
  var g=new THREE.Group();
- var skin=new THREE.MeshLambertMaterial({color:0xffc4dc,emissive:0xffc4dc,emissiveIntensity:.07});
- var lav=new THREE.MeshLambertMaterial({color:0xc7a4ff,emissive:0xc7a4ff,emissiveIntensity:.07});
- var mint=new THREE.MeshLambertMaterial({color:0x9fe8d0,emissive:0x9fe8d0,emissiveIntensity:.05});
- var white=new THREE.MeshLambertMaterial({color:0xfff6fa});
- var dark=new THREE.MeshLambertMaterial({color:0x2b2333});
- var blushM=new THREE.MeshLambertMaterial({color:0xff9ec4});
+ var blue=new THREE.MeshLambertMaterial({color:0x2ea8ff,emissive:0x2ea8ff,emissiveIntensity:.25});
+ var navy=new THREE.MeshLambertMaterial({color:0x0b2a6b,emissive:0x0b2a6b,emissiveIntensity:.15});
+ var white=new THREE.MeshLambertMaterial({color:0xeaf6ff});
+ var hatM=new THREE.MeshLambertMaterial({color:0x14141d});
+ var bandM=new THREE.MeshLambertMaterial({color:0x2ea8ff,emissive:0x2ea8ff,emissiveIntensity:.35});
  var i;
- var f1=new THREE.Mesh(new THREE.BoxGeometry(.16,.09,.3),white);f1.position.set(-.13,.05,.04);g.add(f1);
- var f2=new THREE.Mesh(new THREE.BoxGeometry(.16,.09,.3),white);f2.position.set(.13,.05,.04);g.add(f2);
- var th=new THREE.CylinderGeometry(.075,.085,.42,7);
- var t1=new THREE.Mesh(th,skin);t1.position.set(-.13,.76,0);g.add(t1);
- var t2=new THREE.Mesh(th,skin);t2.position.set(.13,.76,0);g.add(t2);
- var sh=new THREE.CylinderGeometry(.05,.055,.42,7);
- var s1=new THREE.Mesh(sh,white);s1.position.set(-.13,.34,0);g.add(s1);
- var s2=new THREE.Mesh(sh,white);s2.position.set(.13,.34,0);g.add(s2);
- var cuff=new THREE.CylinderGeometry(.062,.062,.08,7);
- var c1=new THREE.Mesh(cuff,lav);c1.position.set(-.13,.53,0);g.add(c1);
- var c2=new THREE.Mesh(cuff,lav);c2.position.set(.13,.53,0);g.add(c2);
- var sk=new THREE.Group();sk.position.y=1.0;g.add(sk);
- for(i=0;i<14;i++){
-  var a=i/14*6.283;
-  var cs=new THREE.Mesh(new THREE.ConeGeometry(.07,.3,5),i%2?lav:mint);
-  cs.position.set(Math.cos(a)*.19,-.06,Math.sin(a)*.19);
-  cs.rotation.y=a;cs.rotation.z=-Math.cos(a)*.55;cs.rotation.x=Math.sin(a)*.55;
-  sk.add(cs);
- }
- var hip=new THREE.Mesh(new THREE.SphereGeometry(.17,8,7),lav);hip.scale.set(1.05,.8,.95);hip.position.y=.98;g.add(hip);
- var tor=new THREE.Mesh(new THREE.CylinderGeometry(.135,.11,.42,8),skin);tor.position.y=1.28;g.add(tor);
- var ch=new THREE.Mesh(new THREE.SphereGeometry(.16,8,7),skin);ch.scale.set(1.1,.9,.95);ch.position.y=1.5;g.add(ch);
- var nk=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,.1,7),skin);nk.position.y=1.6;g.add(nk);
- var a1=new THREE.Group();a1.position.set(-.2,1.47,0);g.add(a1);a1.rotation.z=.18;
- var au1=new THREE.Mesh(new THREE.CylinderGeometry(.045,.04,.34,6),skin);au1.position.y=-.18;a1.add(au1);
- var af1=new THREE.Mesh(new THREE.CylinderGeometry(.036,.032,.3,6),skin);af1.position.y=-.48;a1.add(af1);
- var hd1=new THREE.Mesh(new THREE.SphereGeometry(.045,6,5),skin);hd1.position.y=-.66;a1.add(hd1);
- var a2=new THREE.Group();a2.position.set(.2,1.47,0);g.add(a2);
- var au2=new THREE.Mesh(new THREE.CylinderGeometry(.045,.04,.34,6),skin);au2.position.y=-.18;a2.add(au2);
- var af2=new THREE.Mesh(new THREE.CylinderGeometry(.036,.032,.3,6),skin);af2.position.y=-.48;a2.add(af2);
- var hd2=new THREE.Mesh(new THREE.SphereGeometry(.045,6,5),skin);hd2.position.y=-.66;a2.add(hd2);
- var hd=new THREE.Mesh(new THREE.SphereGeometry(.24,10,9),skin);hd.scale.set(1,.96,.94);hd.position.y=1.82;g.add(hd);
- var e1=new THREE.Mesh(new THREE.SphereGeometry(.058,7,6),white);e1.position.set(-.095,1.85,.195);g.add(e1);
- var e2=new THREE.Mesh(new THREE.SphereGeometry(.058,7,6),white);e2.position.set(.095,1.85,.195);g.add(e2);
- var p1=new THREE.Mesh(new THREE.SphereGeometry(.03,6,5),dark);p1.position.set(-.1,1.85,.235);g.add(p1);
- var p2=new THREE.Mesh(new THREE.SphereGeometry(.03,6,5),dark);p2.position.set(.1,1.85,.235);g.add(p2);
- var gl1=new THREE.Mesh(new THREE.SphereGeometry(.011,4,4),white);gl1.position.set(-.085,1.875,.258);g.add(gl1);
- var gl2=new THREE.Mesh(new THREE.SphereGeometry(.011,4,4),white);gl2.position.set(.115,1.875,.258);g.add(gl2);
- var br1=new THREE.Mesh(new THREE.BoxGeometry(.075,.014,.012),dark);br1.position.set(-.1,1.905,.225);br1.rotation.z=-.1;g.add(br1);
- var br2=new THREE.Mesh(new THREE.BoxGeometry(.075,.014,.012),dark);br2.position.set(.1,1.905,.225);br2.rotation.z=.1;g.add(br2);
- var no=new THREE.Mesh(new THREE.SphereGeometry(.018,5,4),blushM);no.position.set(0,1.8,.25);g.add(no);
- var mo=new THREE.Mesh(new THREE.TorusGeometry(.04,.008,4,10,2.4),dark);mo.position.set(0,1.765,.235);mo.rotation.x=1.35;mo.rotation.z=2.77;g.add(mo);
- var bl1=new THREE.Mesh(new THREE.SphereGeometry(.032,6,5),blushM);bl1.scale.set(1.3,.65,.4);bl1.position.set(-.155,1.78,.185);g.add(bl1);
- var bl2=new THREE.Mesh(new THREE.SphereGeometry(.032,6,5),blushM);bl2.scale.set(1.3,.65,.4);bl2.position.set(.155,1.78,.185);g.add(bl2);
- var hair=[[-.13,1.95,.02,.14],[0,1.99,-.02,.16],[.13,1.95,.02,.14],[-.08,1.93,-.16,.13],[.08,1.93,-.16,.13],[0,1.94,.13,.12]];
- for(i=0;i<hair.length;i++){var hb=new THREE.Mesh(new THREE.SphereGeometry(hair[i][3],7,6),lav);hb.position.set(hair[i][0],hair[i][1],hair[i][2]);g.add(hb);}
- var bang1=new THREE.Mesh(new THREE.SphereGeometry(.06,6,5),lav);bang1.scale.set(1,.7,.6);bang1.position.set(-.09,1.94,.19);g.add(bang1);
- var bang2=new THREE.Mesh(new THREE.SphereGeometry(.06,6,5),lav);bang2.scale.set(1,.7,.6);bang2.position.set(.09,1.94,.19);g.add(bang2);
- var ah=new THREE.Mesh(new THREE.ConeGeometry(.045,.2,5),lav);ah.position.set(.03,2.13,.03);ah.rotation.z=-.45;g.add(ah);
+ var marg=new THREE.Mesh(new THREE.SphereGeometry(1,12,9),white);marg.scale.set(3.5,.5,1.7);marg.position.y=0;g.add(marg);
+ var body=new THREE.Mesh(new THREE.SphereGeometry(1,12,9),blue);body.scale.set(3.25,.95,1.5);body.position.y=.5;g.add(body);
+ var headb=new THREE.Mesh(new THREE.SphereGeometry(.62,9,8),blue);headb.scale.set(1.1,.95,1.05);headb.position.set(2.9,.85,0);g.add(headb);
  for(i=0;i<2;i++){
-  var rp=new THREE.Mesh(new THREE.ConeGeometry(.04,.24,5),skin);rp.position.set(i?.13:-.13,2.05,.09);rp.rotation.x=-.35;rp.rotation.z=i?.25:-.25;g.add(rp);
-  var rt=new THREE.Mesh(new THREE.SphereGeometry(.042,5,4),white);rt.position.set(i?.15:-.15,2.16,.13);g.add(rt);
+  var st=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),navy);st.scale.set(2.5,.05,.1);st.position.set(.1,1.32,i?.42:-.42);g.add(st);
  }
- var pl=new THREE.Group();pl.position.set(0,1.34,-.2);g.add(pl);
- for(i=0;i<7;i++){
-  var ga=i/7*6.283;
-  var gp=new THREE.Mesh(new THREE.ConeGeometry(.032,.26,4),i%2?lav:mint);
-  gp.position.set(Math.cos(ga)*.09,Math.abs(Math.sin(ga))*.05,Math.sin(ga)*.09);
-  gp.rotation.z=Math.cos(ga)*.7;gp.rotation.x=-.5-Math.sin(ga)*.3;
+ var spotX=[2.2,1.4,.6,-.2,-1,-1.8];
+ for(i=0;i<6;i++){
+  var sp=new THREE.Mesh(new THREE.SphereGeometry(.11,6,5),navy);sp.scale.set(1,.5,.7);sp.position.set(spotX[i],1.3+(i%2)*.06,i%2?.15:-.15);g.add(sp);
+ }
+ for(i=0;i<2;i++){
+  var rp=new THREE.Mesh(new THREE.ConeGeometry(.14,.8,6),blue);rp.position.set(3.5,1.5,i?.4:-.4);rp.rotation.z=-.8;g.add(rp);
+  var rt=new THREE.Mesh(new THREE.SphereGeometry(.13,6,5),white);rt.position.set(3.85,1.85,i?.4:-.4);g.add(rt);
+  var ey=new THREE.Mesh(new THREE.SphereGeometry(.09,5,4),navy);ey.position.set(3.4,.85,i?.55:-.55);g.add(ey);
+ }
+ var pl=new THREE.Group();pl.position.set(-2.3,1.05,0);g.add(pl);
+ for(i=0;i<9;i++){
+  var ga=i/9*6.283;
+  var gp=new THREE.Mesh(new THREE.ConeGeometry(.13,.85,4),i%2?white:blue);
+  gp.position.set(Math.cos(ga)*.22,Math.abs(Math.sin(ga))*.08,Math.sin(ga)*.22);
+  gp.rotation.z=Math.cos(ga)*.75;gp.rotation.x=-Math.sin(ga)*.75;
   pl.add(gp);
  }
- g.position.set(bx,best+.05,bz);g.scale.set(3,3,3);scene.add(g);
- NUDIGUY={g:g,arm:a2,base:best,phase:rnd(0,6.28)};
+ var hat=new THREE.Group();hat.position.set(2.5,1.62,0);hat.rotation.z=.08;g.add(hat);
+ var brim=new THREE.Mesh(new THREE.CylinderGeometry(.72,.72,.06,16),hatM);hat.add(brim);
+ var crown=new THREE.Mesh(new THREE.CylinderGeometry(.46,.5,.85,16),hatM);crown.position.y=.45;hat.add(crown);
+ var band=new THREE.Mesh(new THREE.CylinderGeometry(.51,.51,.14,16),bandM);band.position.y=.2;hat.add(band);
+ g.position.set(bx,best,bz);scene.add(g);
+ NUDIGUY={g:g,hat:hat,base:best,phase:rnd(0,6.28)};
 }
 makeNudiGuy();
 var JOE=null,JOEV=null;
@@ -1547,14 +1512,18 @@ function updateCreatures(dt,t){
   if(nh<-55||nh>-2)nu.nextTurn=0;else{nu.g.position.set(nnx,nh+.02,nnz);nu.g.rotation.y=nu.dir+Math.PI/2;}
  }
  if(NUDIGUY){
-  var ngd=NUDIGUY.g.position.distanceTo(P.pos)*3;
-  NUDIGUY.g.position.y=NUDIGUY.base+.05+Math.sin(t*2+NUDIGUY.phase)*.04;
-  if(ngd<75){var nta=Math.atan2(P.pos.x-NUDIGUY.g.position.x,P.pos.z-NUDIGUY.g.position.z);NUDIGUY.g.rotation.y+=(nta-NUDIGUY.g.rotation.y)*Math.min(1,dt*3);}
-  NUDIGUY.arm.rotation.z=ngd<42?(-2.5+Math.sin(t*9)*.35):-.2;
+  var ngd=NUDIGUY.g.position.distanceTo(P.pos);
+  NUDIGUY.g.position.y=NUDIGUY.base+2.4+Math.sin(t*1.4+NUDIGUY.phase)*.55;
+  if(ngd<40){var nta=Math.atan2(-(P.pos.z-NUDIGUY.g.position.z),P.pos.x-NUDIGUY.g.position.x);NUDIGUY.g.rotation.y+=(nta-NUDIGUY.g.rotation.y)*Math.min(1,dt*2);NUDIGUY.hat.rotation.z=-.3+Math.sin(t*3)*.08;}
+  else NUDIGUY.hat.rotation.z=.08;
  }
  if(JOE){
-  camera.getWorldDirection(JOEV);JOEV.y=0;JOEV.normalize();
-  var jx=P.pos.x-JOEV.x*4.5,jz=P.pos.z-JOEV.z*4.5;
+  var jspd=P.vel.length(),jtx,jtz;
+  if(jspd>.5){JOEV.set(P.vel.x,0,P.vel.z).normalize();jtx=P.pos.x-JOEV.x*3.8;jtz=P.pos.z-JOEV.z*3.8;}
+  else{
+   var jdx=JOE.g.position.x-P.pos.x,jdz=JOE.g.position.z-P.pos.z,jdd=Math.sqrt(jdx*jdx+jdz*jdz)||1;
+   if(jdd>6){jtx=P.pos.x+jdx/jdd*2.5;jtz=P.pos.z+jdz/jdd*2.5;}else{jtx=JOE.g.position.x;jtz=JOE.g.position.z;}
+  }
   var jy=P.pos.y+1.3+Math.sin(t*2+JOE.phase)*.35;
   var jh=heightAt(jx,jz);if(jy<jh+1)jy=jh+1;
   JOE.g.position.x+=(jx-JOE.g.position.x)*Math.min(1,dt*2.2);
@@ -1660,7 +1629,7 @@ function updateLabels(t){
   if(labelCD[k]&&t<labelCD[k])return;
   labelCD[k]=t+15;msg(txt,2.5);
  }
- if(NUDIGUY&&NUDIGUY.g.position.distanceTo(P.pos)<45)say('nudiguy','the nudibranch guy waves at you: hiii');
+ if(NUDIGUY&&NUDIGUY.g.position.distanceTo(P.pos)<45)say('nudiguy','the chromodoris willani tips its top hat: hiii');
  else if(JOE&&JOE.g.position.distanceTo(P.pos)<12)say('joe','joe the nudibranch: blub blub!');
  else if(near(sea.octos,15))say('octopussy','an octopussy!');
  else if(near(sea.nudis,10))say('nudibranch','a little nudibranch');
