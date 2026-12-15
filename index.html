@@ -598,31 +598,54 @@ var LEV={segs:[],state:'idle',roarT:-99,amp:2.6,open:0,nextBreach:60,ringT:-99};
 var LEVMAT=new THREE.MeshLambertMaterial({color:0x101a26});
 var LEVGLOW=new THREE.MeshBasicMaterial({color:0x49e8ff});
 function buildLev(){
+ function levR(u){
+  if(u<.1)return 8.6-u*16;
+  if(u<.2)return 7-(u-.1)*8;
+  if(u<.5)return 6.2+(u-.2)*8;
+  return 8.6*Math.pow(1-(u-.5)/.5,.85)+1;
+ }
  var n=24,i;
  for(i=0;i<n;i++){
-  var r=lerp(8.5,1.6,i/(n-1));
+  var u=i/(n-1),r=levR(u);
   var m=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),LEVMAT);
+  m.scale.z=1.5;
   if(i%2===0&&i>0){
-   var g1=new THREE.Mesh(new THREE.SphereGeometry(r*.18,6,5),LEVGLOW);g1.position.set(r*.92,0,r*.4);m.add(g1);
-   var g2=g1.clone();g2.position.x=-r*.92;m.add(g2);
+   var g1=new THREE.Mesh(new THREE.SphereGeometry(r*.16,6,5),LEVGLOW);g1.position.set(r*.9,0,r*.3);m.add(g1);
+   var g2=g1.clone();g2.position.x=-r*.9;m.add(g2);
   }
-  if(i%2===1&&i<18){var spk=new THREE.Mesh(new THREE.ConeGeometry(r*.22,r*.55,4),LEVMAT);spk.position.y=r*.92;m.add(spk);}
+  if(i%2===1&&i>2&&i<n-2){
+   var spk=new THREE.Mesh(new THREE.ConeGeometry(r*.3,r*.9,4),LEVMAT);
+   spk.position.y=r*.9;spk.rotation.x=-.55;m.add(spk);
+   var spk2=new THREE.Mesh(new THREE.ConeGeometry(r*.16,r*.55,4),LEVMAT);
+   spk2.position.y=r*1.2;spk2.rotation.x=-.95;m.add(spk2);
+  }
+  if(i===4){
+   for(var sf of [-1,1]){
+    var wfin=new THREE.Mesh(new THREE.ConeGeometry(2.6,7.5,4),LEVMAT);
+    wfin.scale.set(1,.18,1);wfin.rotation.z=sf*1.95;wfin.position.set(sf*(r*.95),-.5,.5);m.add(wfin);
+   }
+  }
   if(i===n-1){
-   var fl=new THREE.Mesh(new THREE.ConeGeometry(3.2,6,4),LEVMAT);fl.scale.set(1,.15,1);fl.rotation.x=Math.PI/2;fl.position.z=-2;m.add(fl);
+   var fl=new THREE.Mesh(new THREE.ConeGeometry(3.4,7,4),LEVMAT);fl.scale.set(1,.15,1);fl.rotation.x=Math.PI/2;fl.position.z=-2.2;m.add(fl);
+   var fl2=fl.clone();fl2.rotation.x=0;fl2.scale.set(1,1,.15);fl2.position.y=2.2;fl2.position.z=-1.5;m.add(fl2);
   }
-  m.position.set(0,-380,2700-i*7.5);
+  m.position.set(0,-520,2700-i*7.5);
   scene.add(m);LEV.segs.push(m);
  }
  var H=LEV.segs[0];
  var eyeM=new THREE.MeshBasicMaterial({color:0xa7ff5e});
- for(var s of [-1,1]){var e=new THREE.Mesh(new THREE.SphereGeometry(1.5,8,6),eyeM);e.position.set(s*5.2,2.5,5.5);H.add(e);}
- LEV.jawT=new THREE.Mesh(new THREE.ConeGeometry(4.5,9,4),LEVMAT);LEV.jawT.scale.set(1.4,.5,1);LEV.jawT.rotation.x=Math.PI/2;LEV.jawT.position.set(0,-1.5,11);H.add(LEV.jawT);
- LEV.jawB=LEV.jawT.clone();LEV.jawB.position.y=-4.5;H.add(LEV.jawB);
+ for(var s of [-1,1]){
+  var e=new THREE.Mesh(new THREE.SphereGeometry(1.5,8,6),eyeM);e.position.set(s*5.2,2.5,5.5);H.add(e);
+  var brow=new THREE.Mesh(new THREE.SphereGeometry(2.1,8,6),LEVMAT);brow.scale.set(1.15,.5,.95);brow.position.set(s*5,3.9,4.4);H.add(brow);
+  var horn=new THREE.Mesh(new THREE.ConeGeometry(.8,3.2,4),LEVMAT);horn.position.set(s*2.9,7.3,3.2);horn.rotation.x=-.5;horn.rotation.z=s*.45;H.add(horn);
+ }
+ LEV.jawT=new THREE.Mesh(new THREE.ConeGeometry(4.5,9.5,4),LEVMAT);LEV.jawT.scale.set(1.4,.5,1);LEV.jawT.rotation.x=Math.PI/2;LEV.jawT.position.set(0,-1.2,11.5);H.add(LEV.jawT);
+ LEV.jawB=LEV.jawT.clone();LEV.jawB.position.y=-4.6;H.add(LEV.jawB);
  var toothM=new THREE.MeshBasicMaterial({color:0xdfe8e8});
  for(i=0;i<10;i++){
-  var th=new THREE.Mesh(new THREE.ConeGeometry(.5,1.8,4),toothM);
-  th.position.set(-6+i*1.3,-3.2,13-Math.abs(i-5)*.4);H.add(th);
-  var th2=th.clone();th2.position.y=1;th2.rotation.x=Math.PI;H.add(th2);
+  var th=new THREE.Mesh(new THREE.ConeGeometry(.55,2,4),toothM);
+  th.position.set(-6+i*1.3,-3.1,13.5-Math.abs(i-5)*.4);H.add(th);
+  var th2=th.clone();th2.position.y=1.1;th2.rotation.x=Math.PI;H.add(th2);
  }
  for(var s2 of [-1,1]){
   var f=new THREE.Mesh(new THREE.ConeGeometry(3,9,4),LEVMAT);f.scale.set(.25,1,1.2);f.rotation.z=s2*.9;f.position.set(s2*9,-2,4);H.add(f);
@@ -670,7 +693,7 @@ function updateLev(dt,t){
  else if(LEV.state==='chase'){
   target=P.pos;speed=23;
   if(t-LEV.roarT>7){sfx.roar();LEV.roarT=t;}
-  if(dist<17)caught();
+  if(dist<17&&!P.god)caught();
  }else if(LEV.state==='idle'){
   var wr=2800+700*Math.sin(t*.011+2),wrx=Math.cos(t*.03)*wr,wrz=Math.sin(t*.03)*wr;
   levWant.set(wrx,Math.max(-880,Math.min(-140,heightAt(wrx,wrz)+55)),wrz);
