@@ -341,7 +341,7 @@ addDeco();
 
 /* ---------- creatures ---------- */
 var UP=new THREE.Vector3(0,1,0);
-var T1=new THREE.Vector3(),T2=new THREE.Vector3(),T3=new THREE.Vector3(),T4=new THREE.Vector3();
+var T1=new THREE.Vector3(),T2=new THREE.Vector3(),T3=new THREE.Vector3(),T4=new THREE.Vector3(),T5=new THREE.Vector3();
 var sea={fish:[],groupers:[],dolphins:[],sharks:[],rays:[],turtles:[],jellies:[],octos:[],nudis:[],crabs:[],gulls:[]};
 var FISH_COLORS=[0xff7a3c,0x3cc8ff,0xffd23e,0xff5c8a,0x7dff6a,0xc79bff,0xff9b57,0x5de0d8];
 
@@ -594,7 +594,7 @@ function makeGull(){
 for(i=0;i<12;i++)makeGull();
 
 /* ---------- leviathan ---------- */
-var LEV={segs:[],state:'idle',roarT:-99,amp:2.6,open:0,nextBreach:60,ringT:-99};
+var LEV={segs:[],state:'idle',roarT:-99,amp:1.1,open:0,nextBreach:60,ringT:-99};
 var LEVMAT=new THREE.MeshLambertMaterial({color:0x101a26});
 var LEVGLOW=new THREE.MeshBasicMaterial({color:0x49e8ff});
 function buildLev(){
@@ -715,10 +715,11 @@ function updateLev(dt,t){
  for(var i=1;i<LEV.segs.length;i++){
   var prev=LEV.segs[i-1].position,cur=LEV.segs[i].position;
   T1.copy(cur).sub(prev);var d=T1.length()||1;T1.multiplyScalar(1/d);
-  cur.copy(prev).addScaledVector(T1,7.5);
+  T5.copy(prev).addScaledVector(T1,7.5);
   T2.crossVectors(T1,UP);
   if(T2.lengthSq()<.001)T2.set(1,0,0);else T2.normalize();
-  cur.addScaledVector(T2,Math.sin(t*2.1-i*.55)*LEV.amp*Math.min(1,i/6));
+  T5.addScaledVector(T2,Math.sin(t*1.7-i*.5)*LEV.amp*Math.min(1,i/7));
+  cur.lerp(T5,Math.min(1,dt*6));
   LEV.segs[i].lookAt(prev);
  }
  var wantOpen=(LEV.state==='chase'&&dist<130)?1:0;
