@@ -61,6 +61,7 @@ dive past 300 m and something enormous wakes up
 <script>
 /*JS-START*/
 'use strict';
+var CULLS=[];
 var clamp=function(v,a,b){return v<a?a:(v>b?b:v);};
 var lerp=function(a,b,t){return a+(b-a)*t;};
 var rnd=function(a,b){return a+Math.random()*(b-a);};
@@ -233,7 +234,6 @@ function addDeco(){
  }
  var corTube=new THREE.CylinderGeometry(.14,.24,1,6);corTube.translate(0,.5,0);
  var corBall=new THREE.SphereGeometry(1,8,6);
- var CULLS=[];
 var corFan=new THREE.CircleGeometry(1,9);
  for(i=0;i<1300;i++){
   a=rnd(0,6.28);r=(i<600)?rnd(460,1400):rnd(1300,3000);
