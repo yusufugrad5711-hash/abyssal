@@ -654,7 +654,7 @@ function makeNudiGuy(){
  NUDIGUY={g:g,hat:hat,base:best,phase:rnd(0,6.28)};
 }
 makeNudiGuy();
-var JOE=null,JOEV=null;
+var JOE=null,JOEV=null,POOPS=[];
 function makeJoe(){
  var g=new THREE.Group();
  var furM=new THREE.MeshLambertMaterial({color:0xf5efe8,emissive:0xf5efe8,emissiveIntensity:.06});
@@ -676,6 +676,8 @@ function makeJoe(){
   var ey=new THREE.Mesh(new THREE.SphereGeometry(.03,5,4),darkM);ey.position.set(.86,.34,i?.3:-.3);g.add(ey);
  }
  var slit=new THREE.Mesh(new THREE.BoxGeometry(.014,.032,.2),darkM);slit.position.set(.89,.12,0);g.add(slit);
+ var pinkM=new THREE.MeshLambertMaterial({color:0xf79ac0});
+ var dot=new THREE.Mesh(new THREE.SphereGeometry(.055,6,4),pinkM);dot.scale.set(.9,.45,.9);dot.position.set(-.6,-.07,0);g.add(dot);
  var pl=new THREE.Group();pl.position.set(-.8,.34,0);g.add(pl);
  for(i=0;i<7;i++){
   var ga=i/7*6.283;
@@ -685,7 +687,7 @@ function makeJoe(){
   pl.add(gp);
  }
  g.scale.set(1.15,1.15,1.15);
- JOE={g:g,phase:rnd(0,6.28),flipT:0,flipD:3.4};
+ JOE={g:g,phase:rnd(0,6.28),flipT:0,flipD:3.4,dot:dot};
  camera.getWorldDirection(JOEV||(JOEV=new THREE.Vector3()));JOEV.y=0;JOEV.normalize();
  g.position.copy(P.pos).addScaledVector(JOEV,5);
  g.position.y=Math.max(P.pos.y-.6,heightAt(g.position.x,g.position.z)+.7);
@@ -1093,6 +1095,10 @@ addEventListener('keydown',function(e){
    if(JOE.flipT<=0){JOE.flipT=JOE.flipD;msg('joe flops onto his back',2.5);if(JOE.g.position.distanceTo(P.pos)<12)say('joe','belly up!!');}
    else{msg('joe is already belly-up',2);}
   }else{msg('press J first to summon joe',2.5);}
+ }
+ if(e.code==='Digit3'||e.code==='Numpad3'){
+  if(JOE){JOE.poopT=0;msg('joe lets it slip out',2.5);}
+  else{msg('press J first to summon joe',2.5);}
  }
  if(e.code==='KeyL'){
   var lh2=LEV.segs[0].position,la2=rnd(0,6.28);
@@ -1562,6 +1568,20 @@ function updateCreatures(dt,t){
    JOE.g.rotation.z=Math.sin(t*4.5+JOE.phase)*.2;
    JOE.g.rotation.x=Math.sin(t*3.4+JOE.phase)*.1;
   }
+  if(!JOE.poopT)JOE.poopT=20+Math.random()*40;JOE.poopT-=dt;
+  if(JOE.poopT<=0){JOE.poopT=25+Math.random()*40;
+   var pax=new THREE.Vector3(0,-1,0).applyQuaternion(JOE.g.quaternion);pax.x+=rnd(-.15,.15);pax.z+=rnd(-.15,.15);pax.normalize();
+   var pel=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,1.25,6),new THREE.MeshLambertMaterial({color:0xf79ac0}));
+   pel.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),pax);
+   scene.add(pel);
+   POOPS.push({m:pel,t:5,axis:pax});
+  }
+  for(var pi=POOPS.length-1;pi>=0;pi--){var po=POOPS[pi];po.t-=dt;
+   var pe=5-po.t;var ps=pe<2?pe/2:(pe<3?1:(pe<5?1-(pe-3)/2:0));if(ps<.02)ps=.02;
+   var pdw=new THREE.Vector3();JOE.dot.getWorldPosition(pdw);
+   po.m.position.copy(pdw).addScaledVector(po.axis,.62*ps);
+   po.m.scale.y=ps;
+   if(po.t<=0){scene.remove(po.m);POOPS.splice(pi,1);}}
  }
  for(i=0;i<sea.crabs.length;i++){
   var cr=sea.crabs[i];
