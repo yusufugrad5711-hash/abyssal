@@ -677,8 +677,7 @@ function makeJoe(){
   var rp=new THREE.Mesh(new THREE.ConeGeometry(.07,.3,5),darkM);rp.position.set(.95,.55,i?.12:-.12);rp.rotation.z=-.55;g.add(rp);
   var ey=new THREE.Mesh(new THREE.SphereGeometry(.03,5,4),darkM);ey.position.set(.8,.3,i?.15:-.15);g.add(ey);
  }
- var slit=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.16,6),darkM);slit.rotation.x=Math.PI/2;slit.position.set(.955,.22,0);g.add(slit);
- var pinkM=new THREE.MeshLambertMaterial({color:0xff4fa8,emissive:0xff4fa8,emissiveIntensity:.35});
+  var pinkM=new THREE.MeshLambertMaterial({color:0xff4fa8,emissive:0xff4fa8,emissiveIntensity:.35});
  var dot=new THREE.Mesh(new THREE.BoxGeometry(.28,.045,.055),pinkM);dot.position.set(-.6,-.082,0);g.add(dot);
  var pl=new THREE.Group();pl.position.set(-.8,.34,0);g.add(pl);
  for(i=0;i<7;i++){
@@ -1585,7 +1584,7 @@ function updateCreatures(dt,t){
    var pe=5-po.t;var ps=pe<2?pe/2:(pe<3?1:(pe<5?1-(pe-3)/2:0));if(ps<.02)ps=.02;
    var pdw=new THREE.Vector3();JOE.dot.getWorldPosition(pdw);
    po.m.position.copy(pdw).addScaledVector(po.axis,.62*ps);
-   po.m.scale.y=ps;po.m.quaternion.copy(po.q);po.m.rotateZ(Math.sin(t*7+pi)*.08);
+   po.m.scale.y=ps;var pk=1+.07*Math.sin(t*8+pi);po.m.scale.x=pk;po.m.scale.z=pk;po.m.quaternion.copy(po.q);po.m.rotateZ(Math.sin(t*7+pi)*.08);
    if(po.t<=0){scene.remove(po.m);POOPS.splice(pi,1);}}
  }
  for(i=0;i<sea.crabs.length;i++){
