@@ -1393,7 +1393,7 @@ function updatePlayer(dt,t){
  if(!wasLand&&P.onLand&&started&&Math.random()<.5)msg('land. press C to sit',3);
 }
 
-function updateCreatures(dt,t){
+function updateCreatures(dt,t,dtReal,tReal){
  var i,j,f,s,d;
  for(i=0;i<sea.fish.length;i++){
   s=sea.fish[i];
@@ -1566,16 +1566,16 @@ function updateCreatures(dt,t){
   var ja=Math.atan2(-(P.pos.z-JOE.g.position.z),P.pos.x-JOE.g.position.x);
   JOE.g.rotation.y+=(ja-JOE.g.rotation.y)*Math.min(1,dt*4);
   if(JOE.flipT>0){
-   JOE.flipT-=dt;
+   JOE.flipT-=dtReal;
    var fk=(JOE.flipD-JOE.flipT)*3;fk=fk>1?1:fk;
    if(JOE.flipT<.7)fk=JOE.flipT/.7;
-   JOE.g.rotation.z=(Math.PI-.08+Math.sin(t*10)*.3)*fk;
-   JOE.g.rotation.x=Math.sin(t*6.3)*.18*fk;
+   JOE.g.rotation.z=(Math.PI-.08+Math.sin(tReal*10)*.3)*fk;
+   JOE.g.rotation.x=Math.sin(tReal*6.3)*.18*fk;
   }else{
-   JOE.g.rotation.z=Math.sin(tw*4.5+JOE.phase)*.2-.08;
-   JOE.g.rotation.x=Math.sin(tw*3.4+JOE.phase)*.1;
+   JOE.g.rotation.z=Math.sin(t*4.5+JOE.phase)*.2-.08;
+   JOE.g.rotation.x=Math.sin(t*3.4+JOE.phase)*.1;
   }
-  if(JOE.poopT===undefined)JOE.poopT=20+Math.random()*40;JOE.poopT-=dt;
+  if(JOE.poopT===undefined)JOE.poopT=20+Math.random()*40;JOE.poopT-=dtReal;
   if(JOE.poopT<=0){JOE.poopT=25+Math.random()*40;
    var pax=new THREE.Vector3(0,-1,0).applyQuaternion(JOE.g.quaternion);pax.x+=rnd(-.15,.15);pax.z+=rnd(-.15,.15);pax.normalize();
    var pel=new THREE.Group();
@@ -1586,11 +1586,11 @@ function updateCreatures(dt,t){
    scene.add(pel);
    POOPS.push({m:pel,t:5,axis:pax,q:pel.quaternion.clone()});
   }
-  for(var pi=POOPS.length-1;pi>=0;pi--){var po=POOPS[pi];po.t-=dt;
+  for(var pi=POOPS.length-1;pi>=0;pi--){var po=POOPS[pi];po.t-=dtReal;
    var pe=5-po.t;var ps=pe<2?pe/2:(pe<3?1:(pe<5?1-(pe-3)/2:0));if(ps<.02)ps=.02;
    var pdw=new THREE.Vector3();JOE.dot.getWorldPosition(pdw);
    po.m.position.copy(pdw).addScaledVector(po.axis,.62*ps);
-   po.m.scale.y=ps;var pk=1+.07*Math.sin(t*8+pi);po.m.scale.x=pk;po.m.scale.z=pk;po.m.quaternion.copy(po.q);po.m.rotateZ(Math.sin(t*7+pi)*.08);
+   po.m.scale.y=ps;var pk=1+.07*Math.sin(tReal*8+pi);po.m.scale.x=pk;po.m.scale.z=pk;po.m.quaternion.copy(po.q);po.m.rotateZ(Math.sin(tReal*7+pi)*.08);
    if(po.t<=0){scene.remove(po.m);POOPS.splice(pi,1);}}
  }
  for(i=0;i<sea.crabs.length;i++){
@@ -1709,7 +1709,7 @@ function loop(){
  T+=dt;
  var t=T;
  var dtw=FROZEN?0:dt;TW+=dtw;var tw=TW;
- updateCreatures(dtw,tw);
+ updateCreatures(dtw,tw,dt,T);
  updateLev(dtw,tw);
  if(locked||!started||DEMO)updatePlayer(dt,t);
  cameraEuler.set(P.pitch,P.yaw,0);
