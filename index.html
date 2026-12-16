@@ -53,7 +53,7 @@ dive past 300 m and something enormous wakes up
 <div id="cross"></div>
 <div id="msg"></div>
 <div id="badges"></div>
-<div id="hint">WASD swim &middot; S boost &middot; Space up &middot; Shift down &middot; E eat &middot; C sit &middot; F light &middot; G god &middot; L warp</div>
+<div id="hint">WASD swim &middot; S boost &middot; Space up &middot; Shift down &middot; E eat &middot; C sit &middot; F light &middot; G god &middot; L warp &middot; 6 leviathan form</div>
 <div id="redflash"></div>
 <div id="flash"></div>
 </div>
@@ -779,6 +779,15 @@ function buildLev(){
  }
  LEV.jawT=new THREE.Mesh(new THREE.ConeGeometry(4.5,9.5,4),LEVMAT);LEV.jawT.scale.set(1.4,.5,1);LEV.jawT.rotation.x=Math.PI/2;LEV.jawT.position.set(0,-1.2,11.5);HG.add(LEV.jawT);
  LEV.jawB=LEV.jawT.clone();LEV.jawB.position.y=-4.6;HG.add(LEV.jawB);
+ LEV.tentSegs=[];LEV.form2=false;LEV.tentK=0;
+ var TMAT=new THREE.MeshLambertMaterial({color:0xc9d8cf});
+ for(var ti2=0;ti2<9;ti2++){
+  var tr2=2.4*(1-ti2/9*.82);
+  var tm2=new THREE.Mesh(new THREE.SphereGeometry(tr2,7,6),TMAT);
+  tm2.position.set(0,-(ti2*3+1),2.5);tm2.scale.setScalar(.001);
+  var tg2=new THREE.Mesh(new THREE.SphereGeometry(tr2*.24,5,4),LEVGLOW);tg2.position.set(0,0,tr2*.95);tm2.add(tg2);
+  H.add(tm2);LEV.tentSegs.push(tm2);
+ }
  var toothM=new THREE.MeshBasicMaterial({color:0xdfe8e8});
  for(i=0;i<10;i++){
   var th=new THREE.Mesh(new THREE.ConeGeometry(.55,2,4),toothM);
@@ -831,9 +840,9 @@ function updateLev(dt,t){
   if((LEV.wasAir&&head.position.y<-45)||bph>25){LEV.state='idle';LEV.nextBreach=t+rnd(55,120);LEV.deepUntil=t+22;}
  }
  else if(LEV.state==='chase'){
-  target=P.pos;speed=23;
+  target=P.pos;speed=LEV.form2?28:23;
   if(t-LEV.roarT>7){sfx.roar();LEV.roarT=t;}
-  if(dist<17&&!P.god)caught();
+  if(dist<(LEV.form2?26:17)&&!P.god)caught();
  }else if(LEV.state==='idle'){
   if(t<LEV.deepUntil){levWant.set(head.position.x*1.2,-460,head.position.z*1.2);target=levWant;speed=13;}
   else{
@@ -869,6 +878,8 @@ function updateLev(dt,t){
  LEV.open+=(wantOpen-LEV.open)*Math.min(1,dt*3);
  LEV.jawT.rotation.x=Math.PI/2+LEV.open*.5;
  LEV.jawB.rotation.x=Math.PI/2-LEV.open*.6;
+ var tk2=LEV.form2?1:0;LEV.tentK+=(tk2-LEV.tentK)*Math.min(1,dt*.9);
+ for(var ti3=0;ti3<LEV.tentSegs.length;ti3++){var ts3=LEV.tentSegs[ti3],k3=LEV.tentK;ts3.scale.setScalar(Math.max(.001,k3));ts3.position.set(Math.sin(t*2.2-ti3*.6)*1.1*k3,-(ti3*3+1)*k3,2.5+Math.cos(t*1.8-ti3*.5)*.8*k3);}
  LEV.light.intensity=1+Math.sin(t*3)*.4+(LEV.state==='chase'?1:0);
  var rag=t-LEV.ringT;
  if(rag<2.4&&rag>=0){LEV.ring.visible=true;var rs2=1+rag*15;LEV.ring.scale.set(rs2,rs2,1);LEV.ring.material.opacity=.75*(1-rag/2.4);}else LEV.ring.visible=false;
@@ -1110,6 +1121,11 @@ addEventListener('keydown',function(e){
  if(e.code==='Digit5'||e.code==='Numpad5'){
   if(JOE){JOE.latched=!JOE.latched;JOE.buckSeq=0;JOE.buckA=0;msg(JOE.latched?'joe latches onto your leg. he rides with you now. press 5 to let go':'joe lets go and swims beside you',3.5);sfx.god();}
   else{msg('press J first to summon joe',2.5);}
+ }
+ if(e.code==='Digit6'||e.code==='Numpad6'){
+  LEV.form2=!LEV.form2;
+  if(LEV.form2){msg('SECOND FORM. the symbiote slides out of his belly. he hits harder now',4.5);sfx.roar();}
+  else{msg('the tentacle slides back into his belly',3);sfx.god();}
  }
  if(e.code==='KeyL'){
   var lh2=LEV.segs[0].position,la2=rnd(0,6.28);
