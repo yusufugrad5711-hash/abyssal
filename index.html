@@ -801,6 +801,7 @@ function resetLev(){
 }
 var levWant=new THREE.Vector3();
 function updateLev(dt,t){
+ if(FROZEN)return;
  var head=LEV.segs[0];
  var depth=Math.max(0,-P.pos.y);
  var dist=head.position.distanceTo(P.pos);
@@ -1069,7 +1070,7 @@ var P={pos:SPAWN.clone(),vel:new THREE.Vector3(),yaw:0,pitch:-.05,god:false,sit:
 })();
 var keys={},flashOn=null,locked=false,started=false;
 var blackT=0,warnedDeep=false,lastBeat=0,lastAmb=0,labelAcc=0,labelCD={};
-var lastCull=0;
+var lastCull=0,FROZEN=false,TW=0;
 addEventListener('keydown',function(e){
  if(e.repeat)return;
  keys[e.code]=true;
@@ -1086,7 +1087,7 @@ addEventListener('keydown',function(e){
   if(LEV.state!=='breach'){
    var hd=LEV.segs[0].position;
    var jdx=P.pos.x-hd.x,jdz=P.pos.z-hd.z,jdl=Math.sqrt(jdx*jdx+jdz*jdz)||1;
-   LEV.state='breach';LEV.breachT=T;LEV.splashDone=false;LEV.wasAir=false;
+   LEV.state='breach';LEV.breachT=TW;LEV.splashDone=false;LEV.wasAir=false;
    LEV.bvx=jdx/jdl*60;LEV.bvz=jdz/jdl*60;LEV.bvy=72;
    sfx.roar();msg('you summon the leviathan. IT LAUNCHES',4);
   }
@@ -1100,6 +1101,11 @@ addEventListener('keydown',function(e){
  if(e.code==='Digit3'||e.code==='Numpad3'){
   if(JOE){JOE.poopT=0;msg('joe lets it slip out',2.5);}
   else{msg('press J first to summon joe',2.5);}
+ }
+ if(e.code==='Digit4'||e.code==='Numpad4'){
+  FROZEN=!FROZEN;
+  msg(FROZEN?'TIME STOP. the ocean holds still. press 4 to let it go':'time flows again',3.5);
+  sfx.god();
  }
  if(e.code==='KeyL'){
   var lh2=LEV.segs[0].position,la2=rnd(0,6.28);
@@ -1287,7 +1293,7 @@ function tryEat(){
   if(d2<bd){bd=d2;best=f;}
  }
  if(best){
-  best.dead=true;best.deadT=T+45;best.g.visible=false;
+  best.dead=true;best.deadT=TW+45;best.g.visible=false;
   P.food=clamp(P.food+32,0,100);
   sfx.eat();msg('caught and ate a fish. tasty.',2.5);
  }else msg('nothing close enough to catch',2);
@@ -1566,8 +1572,8 @@ function updateCreatures(dt,t){
    JOE.g.rotation.z=(Math.PI-.08+Math.sin(t*10)*.3)*fk;
    JOE.g.rotation.x=Math.sin(t*6.3)*.18*fk;
   }else{
-   JOE.g.rotation.z=Math.sin(t*4.5+JOE.phase)*.2-.08;
-   JOE.g.rotation.x=Math.sin(t*3.4+JOE.phase)*.1;
+   JOE.g.rotation.z=Math.sin(tw*4.5+JOE.phase)*.2-.08;
+   JOE.g.rotation.x=Math.sin(tw*3.4+JOE.phase)*.1;
   }
   if(JOE.poopT===undefined)JOE.poopT=20+Math.random()*40;JOE.poopT-=dt;
   if(JOE.poopT<=0){JOE.poopT=25+Math.random()*40;
@@ -1615,7 +1621,7 @@ function updateCreatures(dt,t){
 
 /* ---------- environment & particles ---------- */
 var fogC=new THREE.Color();
-function updateEnv(dt,t){
+function updateEnv(dt,t,dtReal){
  var depth=Math.max(0,-camera.position.y);
  var above=camera.position.y>0;
  var df=clamp(depth/700,0,1);skyMat.color.setRGB(1-.8*df,1-.74*df,1-.66*df);skyMesh.position.copy(camera.position);
@@ -1631,7 +1637,7 @@ function updateEnv(dt,t){
  }
  var auto=depth>105&&!above;
  var want=(flashOn===null?auto:flashOn)&&!above?2.6:0;
- spot.intensity+=(want-spot.intensity)*Math.min(1,dt*4);
+ spot.intensity+=(want-spot.intensity)*Math.min(1,dtReal*4);
  camGlow.intensity=above?0:df*.3;
  wmat.opacity=above?.82:.45;
  var vp=waterGeo.attributes.position;
@@ -1702,14 +1708,15 @@ function loop(){
  lastFrame=now;
  T+=dt;
  var t=T;
- updateCreatures(dt,t);
- updateLev(dt,t);
+ var dtw=FROZEN?0:dt;TW+=dtw;var tw=TW;
+ updateCreatures(dtw,tw);
+ updateLev(dtw,tw);
  if(locked||!started||DEMO)updatePlayer(dt,t);
  cameraEuler.set(P.pitch,P.yaw,0);
  camera.rotation.copy(cameraEuler);
  camera.position.copy(P.pos);
  camera.position.y+=P.bob||0;
- updateEnv(dt,t);
+ updateEnv(dtw,tw,dt);
  updateLabels(t);
  var depth=Math.max(0,-P.pos.y);
  elDepth.textContent=Math.round(depth)+' m';
