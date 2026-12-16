@@ -752,7 +752,7 @@ function updateJosefina(dt,tReal,t){
    if(!JF.rod){JF.rod=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,.8,8),new THREE.MeshLambertMaterial({color:0xff4fa8,emissive:0xff4fa8,emissiveIntensity:.5}));scene.add(JF.rod);}
    if(JOE)JF.rod.position.set(JOE.g.position.x,JOE.g.position.y-.45,JOE.g.position.z);
    JF.rod.scale.y=Math.max(.05,Math.min(1,JF.gagA/.35));
-   if(JF.gagA>=.4){JF.gagSeq=3;JF.gagA=0;var bwp=new THREE.Vector3(JF.rod.position.x,JF.rod.position.y-.4,JF.rod.position.z);for(var wb=0;wb<7;wb++){var wm=new THREE.Mesh(new THREE.SphereGeometry(rnd(.05,.1),6,5),new THREE.MeshBasicMaterial({color:0xf4fbff,transparent:true,opacity:.95}));wm.position.copy(bwp);scene.add(wm);WBURSTS.push({m:wm,v:new THREE.Vector3(rnd(-2.5,2.5),rnd(.5,2.5),rnd(-2.5,2.5)),t:1.15});}if(AC){sfx.squelch();sfx.bubbles(4);}
+   if(JF.gagA>=.4){JF.gagSeq=3;JF.gagA=0;var bwp=new THREE.Vector3(JF.rod.position.x,JF.rod.position.y-.4,JF.rod.position.z);for(var wb=0;wb<7;wb++){var wm=new THREE.Mesh(new THREE.SphereGeometry(rnd(.05,.1),6,5),new THREE.MeshBasicMaterial({color:0xf4fbff,transparent:true,opacity:.95}));wm.position.copy(bwp);scene.add(wm);WBURSTS.push({m:wm,v:new THREE.Vector3(rnd(-2.5,2.5),rnd(.5,2.5),rnd(-2.5,2.5)),t:1.15});}if(AC){sfx.squelch();sfx.bubbles(4);}}
   }
   else if(JF.gagSeq===3){
    if(JF.rod)JF.rod.scale.y=1+Math.sin(tReal*9)*.12;
