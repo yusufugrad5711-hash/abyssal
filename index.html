@@ -21,6 +21,7 @@ canvas{display:block}
 #vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 190px rgba(0,0,0,.55)}
 #flash{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .3s;pointer-events:none}
 #redflash{position:absolute;inset:0;background:#6d0b10;opacity:0;transition:opacity .3s;pointer-events:none}
+#venomfx{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(120,40,180,0) 35%,rgba(120,40,180,.6) 100%);opacity:0;transition:opacity .6s;pointer-events:none}
 #ov{position:fixed;inset:0;background:radial-gradient(1200px 700px at 50% 30%,#0b2f45,#02070d 75%);color:#dff3ff;display:flex;align-items:center;justify-content:center;z-index:10;cursor:pointer;text-align:center}
 #ov .card{max-width:600px;padding:30px}
 #ov h1{font-size:46px;letter-spacing:18px;margin:0 0 6px;font-weight:800;color:#bfeaff;text-shadow:0 0 24px rgba(80,190,255,.5)}
@@ -54,7 +55,7 @@ dive past 300 m and something enormous wakes up
 <div id="msg"></div>
 <div id="badges"></div>
 <div id="hint">WASD swim &middot; S boost &middot; Space up &middot; Shift down &middot; E eat &middot; C sit &middot; F light &middot; G god &middot; L warp &middot; 6 leviathan form</div>
-<div id="redflash"></div>
+<div id="redflash"></div><div id="venomfx"></div>
 <div id="flash"></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -779,10 +780,11 @@ function buildLev(){
  }
  LEV.jawT=new THREE.Mesh(new THREE.ConeGeometry(4.5,9.5,4),LEVMAT);LEV.jawT.scale.set(1.4,.5,1);LEV.jawT.rotation.x=Math.PI/2;LEV.jawT.position.set(0,-1.2,11.5);HG.add(LEV.jawT);
  LEV.jawB=LEV.jawT.clone();LEV.jawB.position.y=-4.6;HG.add(LEV.jawB);
- LEV.tentSegs=[];LEV.form2=false;LEV.tentK=0;LEV.tentT=0;
+ LEV.tentSegs=[];LEV.form2=false;LEV.tentK=0;LEV.tentT=0;LEV.strike='none';
  var TB=new THREE.Group();TB.scale.set(1,1,.5);TB.position.set(0,0,.6);LEV.segs[12].add(TB);
- var TMAT=new THREE.MeshLambertMaterial({color:0xe29aa6});
- var PGLOW=new THREE.MeshBasicMaterial({color:0xff6b8a});
+ var VT=(function(){var c=document.createElement('canvas');c.width=64;c.height=8;var g=c.getContext('2d');g.fillStyle='#e8a3ae';g.fillRect(0,0,64,8);g.fillStyle='#7c2237';for(var q=0;q<4;q++){g.fillRect(4+q*15,0,q%2?2:3,8);}var tx=new THREE.CanvasTexture(c);tx.wrapS=THREE.RepeatWrapping;tx.wrapT=THREE.RepeatWrapping;return tx;})();
+ var TMAT=new THREE.MeshLambertMaterial({map:VT});
+ var PGLOW=new THREE.MeshBasicMaterial({color:0xff6b8a});LEV.pglow=PGLOW;
  for(var ti2=0;ti2<11;ti2++){
   var tr2=3*(1-ti2/10*.5);
   var tm2=new THREE.Mesh(new THREE.SphereGeometry(tr2,10,8),TMAT);
@@ -849,7 +851,7 @@ function updateLev(dt,t){
  else if(LEV.state==='chase'){
   target=P.pos;speed=LEV.form2?28:23;
   if(t-LEV.roarT>7){sfx.roar();LEV.roarT=t;}
-  if(dist<(LEV.form2?26:17)&&!P.god)caught();
+  if(!P.god){if(LEV.form2){if(dist<26&&LEV.tentT-(LEV.stingT||0)>3){LEV.stingT=LEV.tentT;P.venom=10;msg('VENOM IN YOUR BLOOD. swim up to the surface to purge it',4.5);sfx.god();}}else if(dist<17)caught();}
  }else if(LEV.state==='idle'){
   if(t<LEV.deepUntil){levWant.set(head.position.x*1.2,-460,head.position.z*1.2);target=levWant;speed=13;}
   else{
@@ -890,18 +892,59 @@ function updateLev(dt,t){
  if(rag<2.4&&rag>=0){LEV.ring.visible=true;var rs2=1+rag*15;LEV.ring.scale.set(rs2,rs2,1);LEV.ring.material.opacity=.75*(1-rag/2.4);}else LEV.ring.visible=false;
 }
 
-var TT=new THREE.Vector3();
+var TT=new THREE.Vector3(),TD=new THREE.Vector3();
+var VP=null,VPn=70,VPpos=null,VPvel=null,VPlife=null;
+function venomInit(){
+ VPpos=new Float32Array(VPn*3);VPvel=new Float32Array(VPn*3);VPlife=new Float32Array(VPn);
+ for(var i=0;i<VPn;i++)VPpos[i*3+1]=-99999;
+ var g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.BufferAttribute(VPpos,3));
+ VP=new THREE.Points(g2,new THREE.PointsMaterial({color:0xdcc8ff,size:5,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending,map:dotTex2}));
+ VP.frustumCulled=false;scene.add(VP);
+}
+function venShot(dx,dy,dz){
+ if(!VP)venomInit();
+ var shot=0;
+ for(var i=0;i<VPn&&shot<30;i++){
+  if(VPlife[i]>0)continue;
+  VPlife[i]=rnd(.7,1.4);shot++;
+  VPpos[i*3]=TT.x;VPpos[i*3+1]=TT.y;VPpos[i*3+2]=TT.z;
+  var sp=rnd(20,46);
+  VPvel[i*3]=dx*sp+rnd(-7,7);VPvel[i*3+1]=dy*sp+rnd(-7,7);VPvel[i*3+2]=dz*sp+rnd(-7,7);
+ }
+}
 function updateTent(dt,t){
  if(!LEV.tentSegs)return;
+ if(LEV.pglow)LEV.pglow.color.setHex(LEV.form2?0xfff2f6:0xff6b8a);
  var tk2=LEV.form2?1:0;LEV.tentK+=(tk2-LEV.tentK)*Math.min(1,dt*.9);
- var k3=LEV.tentK,hx=0,hz=0,pr=0;
+ var k3=LEV.tentK,hx=0,hz=0,pr=0,sw=0;
  if(k3>.01){
   TT.copy(P.pos);LEV.segs[12].worldToLocal(TT);
   hx=TT.x;hz=TT.z*2;var hl=Math.sqrt(hx*hx+hz*hz)||1;hx/=hl;hz/=hl;
   var wd=LEV.segs[12].position.distanceTo(P.pos);
   pr=wd<420?1-wd/420:0;pr=pr*pr*(3-2*pr);
+  var st=LEV.strike||'none';
+  if(st==='none'&&LEV.form2&&wd<110&&t-(LEV.stingT||0)>3){LEV.strike='wind';LEV.strikeT=t;}
+  else if(st==='wind'&&t-LEV.strikeT>.55){LEV.strike='thrust';LEV.strikeT=t;}
+  else if(st==='thrust'&&t-LEV.strikeT>.3){
+   LEV.strike='none';LEV.stingT=t;
+   LEV.tentSegs[LEV.tentSegs.length-1].getWorldPosition(TT);
+   TD.copy(P.pos).sub(TT).normalize();
+   venShot(TD.x,TD.y,TD.z);
+   if(wd<85&&!P.god){P.venom=10;msg('VENOM IN YOUR BLOOD. swim up to the surface to purge it',4.5);sfx.god();}
+  }
+  if(LEV.strike==='wind')sw=-1.6;else if(LEV.strike==='thrust')sw=2.6;
  }
- for(var ti3=0;ti3<LEV.tentSegs.length;ti3++){var ts3=LEV.tentSegs[ti3],el3=ts3.userData.el||1;ts3.scale.set(Math.max(.001,k3),Math.max(.001,k3*el3),Math.max(.001,k3));var wn=Math.pow((ti3+.5)/LEV.tentSegs.length,1.4),ln=7*pr*wn*k3;ts3.position.set(Math.sin(t*2.2-ti3*.55)*1.6*k3+hx*ln,-(ti3*3.6+14)*k3,Math.cos(t*1.8-ti3*.5)*.9*k3+hz*ln);}
+ for(var ti3=0;ti3<LEV.tentSegs.length;ti3++){var ts3=LEV.tentSegs[ti3],el3=ts3.userData.el||1;ts3.scale.set(Math.max(.001,k3),Math.max(.001,k3*el3),Math.max(.001,k3));var wn=Math.pow((ti3+.5)/LEV.tentSegs.length,1.4),ln=(7*pr+sw*9)*wn*k3;ts3.position.set(Math.sin(t*2.2-ti3*.55)*1.6*k3+hx*ln,-(ti3*3.6+14)*k3,Math.cos(t*1.8-ti3*.5)*.9*k3+hz*ln);}
+ if(VP){
+  for(var pi2=0;pi2<VPn;pi2++){
+   if(VPlife[pi2]<=0)continue;
+   VPlife[pi2]-=dt;
+   VPpos[pi2*3]+=VPvel[pi2*3]*dt;VPpos[pi2*3+1]+=VPvel[pi2*3+1]*dt;VPpos[pi2*3+2]+=VPvel[pi2*3+2]*dt;
+   VPvel[pi2*3]*=.97;VPvel[pi2*3+1]*=.97;VPvel[pi2*3+2]*=.97;
+   if(VPlife[pi2]<=0)VPpos[pi2*3+1]=-99999;
+  }
+  VP.geometry.attributes.position.needsUpdate=true;
+ }
 }
 
 /* ---------- particles ---------- */
@@ -1295,7 +1338,7 @@ function demoPilot(dt,t,dtd){
 
 /* ---------- HUD ---------- */
 var elDepth=document.getElementById('depth'),elO2=document.querySelector('#o2 i'),elFd=document.querySelector('#fd i');
-var elMsg=document.getElementById('msg'),elBadges=document.getElementById('badges'),elFlash=document.getElementById('flash'),elRed=document.getElementById('redflash');
+var elMsg=document.getElementById('msg'),elBadges=document.getElementById('badges'),elFlash=document.getElementById('flash'),elRed=document.getElementById('redflash'),elVen=document.getElementById('venomfx');
 var msgTimer=null;
 function msg(text,dur){
  elMsg.textContent=text;elMsg.style.opacity=1;
@@ -1303,7 +1346,7 @@ function msg(text,dur){
  msgTimer=setTimeout(function(){elMsg.style.opacity=0;},(dur||3)*1000);
 }
 function respawn(text){
- P.pos.copy(SPAWN);P.vel.set(0,0,0);P.oxy=100;P.sit=false;
+ P.pos.copy(SPAWN);P.vel.set(0,0,0);P.oxy=100;P.sit=false;P.venom=0;
  msg(text,5);
 }
 function caught(){
@@ -1762,6 +1805,7 @@ function loop(){
  var depth=Math.max(0,-P.pos.y);
  elDepth.textContent=Math.round(depth)+' m';
  elDepth.style.color=P.god?'#ffd98a':'#dfeef7';
+ if(P.venom>0){if(P.god)P.venom=0;else{P.venom-=dt;P.oxy-=dt*1.05;if(P.oxy<0)P.oxy=0;if(P.pos.y>-25){P.venom=0;msg('the shallow water burns the venom out of your blood',3);}elVen.style.opacity=Math.min(.85,P.venom*.13);}}else elVen.style.opacity=0;
  elO2.style.width=P.oxy+'%';
  elO2.style.background=P.oxy<30?'#ff5c5c':'';
  elFd.style.width=P.food+'%';
