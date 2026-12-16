@@ -54,7 +54,7 @@ dive past 300 m and something enormous wakes up
 <div id="cross"></div>
 <div id="msg"></div>
 <div id="badges"></div>
-<div id="hint">WASD swim &middot; S boost &middot; Space up &middot; Shift down &middot; E eat &middot; C sit &middot; F light &middot; G god &middot; L warp &middot; 6 leviathan form &middot; 7 leg grab</div>
+<div id="hint">WASD swim &middot; S boost &middot; Space up &middot; Shift down &middot; E eat &middot; C sit &middot; F light &middot; G god &middot; L warp &middot; 6 leviathan form &middot; 7 leg grab &middot; 8 sea bunny</div>
 <div id="redflash"></div><div id="venomfx"></div>
 <div id="flash"></div>
 </div>
@@ -695,6 +695,37 @@ function makeJoe(){
  g.position.y=Math.max(P.pos.y-.6,heightAt(g.position.x,g.position.z)+.7);
  scene.add(g);
 }
+var SBY=false,SBD=null,SBV=new THREE.Vector3();
+function makeSeaBunny(){
+ var g=new THREE.Group();
+ var furM=new THREE.MeshLambertMaterial({color:0xf7f3ec,emissive:0xf7f3ec,emissiveIntensity:.09});
+ var darkM=new THREE.MeshLambertMaterial({color:0x1c1a20});
+ var tipM=new THREE.MeshLambertMaterial({color:0x55525c});
+ var i;
+ var body=new THREE.Mesh(new THREE.SphereGeometry(1.4,24,16),furM);body.scale.set(1.25,.75,1.9);g.add(body);
+ var head=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),furM);head.scale.set(1,.7,1);head.position.set(0,.15,-2.1);g.add(head);
+ for(i=0;i<2;i++){
+  var ear=new THREE.Mesh(new THREE.ConeGeometry(.34,1.7,7),darkM);
+  ear.position.set(i?.55:-.55,1.15,-2.5);ear.rotation.x=-.75;ear.rotation.z=i?-.18:.18;g.add(ear);
+  var etip=new THREE.Mesh(new THREE.SphereGeometry(.17,6,5),tipM);etip.position.set(i?.72:-.72,1.8,-2.95);g.add(etip);
+  var ey=new THREE.Mesh(new THREE.SphereGeometry(.09,6,5),darkM);ey.position.set(i?.52:-.52,.42,-3.05);g.add(ey);
+ }
+ var pl=new THREE.Group();pl.position.set(0,.75,2.1);g.add(pl);
+ for(i=0;i<9;i++){
+  var ga=i/9*6.283;
+  var gp=new THREE.Mesh(new THREE.ConeGeometry(.22,1.15,5),furM);
+  gp.position.set(Math.cos(ga)*.32,Math.abs(Math.sin(ga))*.12,Math.sin(ga)*.32);
+  gp.rotation.z=Math.cos(ga)*.7;gp.rotation.x=-Math.sin(ga)*.7;pl.add(gp);
+ }
+ for(i=0;i<14;i++){
+  var sa=rnd(0,6.283),sr=rnd(.15,.85);
+  var bs=new THREE.Mesh(new THREE.SphereGeometry(.1,5,4),darkM);bs.scale.set(1,.4,.7);
+  bs.position.set(Math.cos(sa)*1.5*sr,.9*Math.sqrt(Math.max(.05,1-sr*sr))+.05,Math.sin(sa)*2.4*sr);g.add(bs);
+ }
+ g.scale.set(1.15,1.15,1.15);
+ SBD={g:g,phase:rnd(0,6.28),pl:pl};g.visible=false;
+ scene.add(g);
+}
 var CRMAT=new THREE.MeshLambertMaterial({color:0xc0392b});
 function makeCrab(fx,fz){
  var x,z;
@@ -924,7 +955,7 @@ function updateTent(dt,t){
    ts4.position.copy(TW2);
   }
  }else{
-  for(var ti3=0;ti3<LEV.tentSegs.length;ti3++){var ts3=LEV.tentSegs[ti3],el3=ts3.userData.el||1;ts3.scale.set(Math.max(.001,k3),Math.max(.001,k3*el3),Math.max(.001,k3));var wn=Math.pow((ti3+.5)/LEV.tentSegs.length,1.4),bob=Math.sin(t*1.5)*3.5*wn,bob2=Math.sin(t*2.3-ti3*.4)*.7*wn,ln=7*pr*wn*k3;ts3.position.set(Math.sin(t*2.2-ti3*.55)*1.6*k3+hx*ln,-(ti3*3.6+14)*k3+bob*k3+bob2*k3,Math.cos(t*1.8-ti3*.5)*.9*k3+hz*ln);}
+  for(var ti3=0;ti3<LEV.tentSegs.length;ti3++){var ts3=LEV.tentSegs[ti3],el3=ts3.userData.el||1;ts3.scale.set(Math.max(.001,k3),Math.max(.001,k3*el3),Math.max(.001,k3));var wn=Math.pow((ti3+.5)/LEV.tentSegs.length,1.4),bob=Math.sin(t*1.15)*10*wn,bob2=Math.sin(t*2.3-ti3*.4)*1.5*wn,ln=7*pr*wn*k3;ts3.position.set(Math.sin(t*2.2-ti3*.55)*1.6*k3+hx*ln,-(ti3*3.6+14)*k3+bob*k3+bob2*k3,Math.cos(t*1.8-ti3*.5)*.9*k3+hz*ln);}
  }
  if(LEV.grab){
   if(!FROZEN){
@@ -940,6 +971,36 @@ function updateTent(dt,t){
 
 /* ---------- particles ---------- */
 var dotTex2=(function(){var c=document.createElement('canvas');c.width=c.height=32;var g3=c.getContext('2d');var gr=g3.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.5,'rgba(255,255,255,.65)');gr.addColorStop(1,'rgba(255,255,255,0)');g3.fillStyle=gr;g3.fillRect(0,0,32,32);return new THREE.CanvasTexture(c);})();
+/* venom drips */
+var DRIPPOOL=[],DRIPACC=0,DRIPMSG=-9,DTV=new THREE.Vector3();
+(function(){var dg=new THREE.SphereGeometry(.34,8,6);for(var di2=0;di2<40;di2++){var dm=new THREE.Mesh(dg,new THREE.MeshBasicMaterial({color:0xefe4ff,transparent:true,opacity:0}));dm.visible=false;scene.add(dm);DRIPPOOL.push({m:dm,v:new THREE.Vector3(),t:0,max:1});}})();
+function updateDrips(dt,t){
+ if(!LEV||!LEV.tentSegs)return;
+ var tip=LEV.tentSegs[LEV.tentSegs.length-1];if(!tip)return;
+ tip.getWorldPosition(DTV);
+ if(LEV.tentK>.35&&!FROZEN&&DTV.distanceTo(P.pos)<110){
+  DRIPACC-=dt;
+  if(DRIPACC<=0){DRIPACC=.13+Math.random()*.12;
+   for(var dj=0;dj<DRIPPOOL.length;dj++){var dp=DRIPPOOL[dj];
+    if(dp.t<=0){dp.t=dp.max=1+Math.random()*.9;dp.m.visible=true;
+     dp.m.position.set(DTV.x+rnd(-.8,.8),DTV.y+rnd(-.5,.3),DTV.z+rnd(-.8,.8));
+     dp.v.set(rnd(-1.2,1.2),-1.5-Math.random()*2.5,rnd(-1.2,1.2));break;}}}
+ }
+ for(var di=0;di<DRIPPOOL.length;di++){var dq=DRIPPOOL[di];
+  if(dq.t<=0)continue;
+  dq.t-=dt;
+  if(dq.t<=0){dq.m.visible=false;continue;}
+  dq.v.y-=7*dt;
+  dq.m.position.x+=dq.v.x*dt;dq.m.position.y+=dq.v.y*dt;dq.m.position.z+=dq.v.z*dt;
+  dq.m.material.opacity=Math.min(.95,dq.t/dq.max)*.9;
+  var dsc=.5+dq.t/dq.max*.6;dq.m.scale.set(dsc,dsc*1.4,dsc);
+  if(!P.god&&dq.m.position.distanceToSquared(P.pos)<7){
+   P.venom=Math.max(P.venom||0,4);
+   if(t-DRIPMSG>4){DRIPMSG=t;msg('venom drips sting your skin. swim up to purge it',3);}
+  }
+ }
+}
+
 var ventN=240,ventPos=new Float32Array(ventN*3),ventIdx=new Int16Array(ventN),ventSpd=new Float32Array(ventN),ventY=new Float32Array(ventN),vents=[];
 for(i=0;i<6;i++){
  var va=rnd(0,6.28),vr=rnd(2400,3100);
@@ -1186,6 +1247,11 @@ addEventListener('keydown',function(e){
   if(d7>320){msg("the symbiote can't reach you from there",3);return;}
   LEV.grab=true;LEV.grabT=0;sfx.roar();
   msg('THE SYMBIOTE SHOOTS OUT AND COILS AROUND YOUR LEG',4);
+ }
+ if(e.code==='Digit8'||e.code==='Numpad8'){
+  if(!SBD)makeSeaBunny();
+  SBY=!SBY;SBD.g.visible=SBY;
+  msg(SBY?'SEA BUNNY MODE. you are the sea bunny now, the big one':'back to diver mode',3.5);sfx.god();
  }
  if(e.code==='KeyL'){
   var lh2=LEV.segs[0].position,la2=rnd(0,6.28);
@@ -1795,11 +1861,21 @@ function loop(){
  updateCreatures(dtw,tw,dt,T);
  updateLev(dtw,tw);
  if(LEV&&LEV.tentSegs){LEV.tentT+=dt;updateTent(dt,LEV.tentT);}
+ updateDrips(dtw,t);
  if(locked||!started||DEMO)updatePlayer(dt,t);
  cameraEuler.set(P.pitch,P.yaw,0);
  camera.rotation.copy(cameraEuler);
  camera.position.copy(P.pos);
  camera.position.y+=P.bob||0;
+ if(SBY&&SBD&&SBD.g.visible){
+  var sbf=SBV.set(0,0,-1).applyEuler(cameraEuler);
+  camera.position.addScaledVector(sbf,-10);
+  camera.position.y+=3.4;
+  SBD.g.position.set(P.pos.x,P.pos.y-1.15+Math.sin(t*2.2)*.16,P.pos.z);
+  SBD.g.rotation.y=P.yaw;
+  SBD.g.rotation.x=Math.sin(t*3.1)*.06;
+  SBD.pl.rotation.y=Math.sin(t*2.6)*.5;
+ }
  updateEnv(dtw,tw,dt);
  updateLabels(t);
  var depth=Math.max(0,-P.pos.y);
