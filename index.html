@@ -779,15 +779,21 @@ function buildLev(){
  }
  LEV.jawT=new THREE.Mesh(new THREE.ConeGeometry(4.5,9.5,4),LEVMAT);LEV.jawT.scale.set(1.4,.5,1);LEV.jawT.rotation.x=Math.PI/2;LEV.jawT.position.set(0,-1.2,11.5);HG.add(LEV.jawT);
  LEV.jawB=LEV.jawT.clone();LEV.jawB.position.y=-4.6;HG.add(LEV.jawB);
- LEV.tentSegs=[];LEV.form2=false;LEV.tentK=0;
+ LEV.tentSegs=[];LEV.form2=false;LEV.tentK=0;LEV.tentT=0;
+ var TB=new THREE.Group();TB.scale.set(1,1,.5);TB.position.set(0,0,.6);LEV.segs[12].add(TB);
  var TMAT=new THREE.MeshLambertMaterial({color:0xc9d8cf});
- for(var ti2=0;ti2<9;ti2++){
-  var tr2=2.4*(1-ti2/9*.82);
-  var tm2=new THREE.Mesh(new THREE.SphereGeometry(tr2,7,6),TMAT);
-  tm2.position.set(0,-(ti2*3+1),2.5);tm2.scale.setScalar(.001);
-  var tg2=new THREE.Mesh(new THREE.SphereGeometry(tr2*.24,5,4),LEVGLOW);tg2.position.set(0,0,tr2*.95);tm2.add(tg2);
-  H.add(tm2);LEV.tentSegs.push(tm2);
+ for(var ti2=0;ti2<11;ti2++){
+  var tr2=3*(1-ti2/10*.8);
+  var tm2=new THREE.Mesh(new THREE.SphereGeometry(tr2,10,8),TMAT);
+  tm2.userData.el=2.1;
+  tm2.position.set(0,-(ti2*3.6+14),0);tm2.scale.set(.001,.0021,.001);
+  TB.add(tm2);LEV.tentSegs.push(tm2);
  }
+ var tc2=new THREE.Mesh(new THREE.ConeGeometry(1.2,6.5,8),TMAT);
+ tc2.rotation.x=Math.PI;tc2.userData.el=1;
+ tc2.position.set(0,-(11*3.6+14),0);tc2.scale.setScalar(.001);
+ var tg3=new THREE.Mesh(new THREE.SphereGeometry(.5,6,5),LEVGLOW);tg3.position.set(0,-2.9,0);tc2.add(tg3);
+ TB.add(tc2);LEV.tentSegs.push(tc2);
  var toothM=new THREE.MeshBasicMaterial({color:0xdfe8e8});
  for(i=0;i<10;i++){
   var th=new THREE.Mesh(new THREE.ConeGeometry(.55,2,4),toothM);
@@ -878,11 +884,15 @@ function updateLev(dt,t){
  LEV.open+=(wantOpen-LEV.open)*Math.min(1,dt*3);
  LEV.jawT.rotation.x=Math.PI/2+LEV.open*.5;
  LEV.jawB.rotation.x=Math.PI/2-LEV.open*.6;
- var tk2=LEV.form2?1:0;LEV.tentK+=(tk2-LEV.tentK)*Math.min(1,dt*.9);
- for(var ti3=0;ti3<LEV.tentSegs.length;ti3++){var ts3=LEV.tentSegs[ti3],k3=LEV.tentK;ts3.scale.setScalar(Math.max(.001,k3));ts3.position.set(Math.sin(t*2.2-ti3*.6)*1.1*k3,-(ti3*3+1)*k3,2.5+Math.cos(t*1.8-ti3*.5)*.8*k3);}
  LEV.light.intensity=1+Math.sin(t*3)*.4+(LEV.state==='chase'?1:0);
  var rag=t-LEV.ringT;
  if(rag<2.4&&rag>=0){LEV.ring.visible=true;var rs2=1+rag*15;LEV.ring.scale.set(rs2,rs2,1);LEV.ring.material.opacity=.75*(1-rag/2.4);}else LEV.ring.visible=false;
+}
+
+function updateTent(dt,t){
+ if(!LEV.tentSegs)return;
+ var tk2=LEV.form2?1:0;LEV.tentK+=(tk2-LEV.tentK)*Math.min(1,dt*.9);
+ for(var ti3=0;ti3<LEV.tentSegs.length;ti3++){var ts3=LEV.tentSegs[ti3],k3=LEV.tentK,el3=ts3.userData.el||1;ts3.scale.set(Math.max(.001,k3),Math.max(.001,k3*el3),Math.max(.001,k3));ts3.position.set(Math.sin(t*2.2-ti3*.55)*1.6*k3,-(ti3*3.6+14)*k3,Math.cos(t*1.8-ti3*.5)*.9*k3);}
 }
 
 /* ---------- particles ---------- */
@@ -1732,6 +1742,7 @@ function loop(){
  var dtw=FROZEN?0:dt;TW+=dtw;var tw=TW;
  updateCreatures(dtw,tw,dt,T);
  updateLev(dtw,tw);
+ if(LEV&&LEV.tentSegs){LEV.tentT+=dt;updateTent(dt,LEV.tentT);}
  if(locked||!started||DEMO)updatePlayer(dt,t);
  cameraEuler.set(P.pitch,P.yaw,0);
  camera.rotation.copy(cameraEuler);
