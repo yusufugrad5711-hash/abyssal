@@ -1575,13 +1575,13 @@ function updateCreatures(dt,t,dtReal,tReal){
    JOE.g.rotation.z=Math.sin(t*4.5+JOE.phase)*.2-.08;
    JOE.g.rotation.x=Math.sin(t*3.4+JOE.phase)*.1;
   }
-  if(JOE.poopT===undefined)JOE.poopT=20+Math.random()*40;JOE.poopT-=dtReal;
+  if(JOE.buckT===undefined)JOE.buckT=4;var bkx=P.pos.x,bky=P.pos.y,bkz=P.pos.z,bkd=jd;function bkchk(px,py,pz){var dx2=px-JOE.g.position.x,dy2=py-JOE.g.position.y,dz2=pz-JOE.g.position.z,d2=Math.sqrt(dx2*dx2+dy2*dy2+dz2*dz2);if(d2<bkd){bkd=d2;bkx=px;bky=py;bkz=pz;}}for(var bki=0;bki<sea.fish.length;bki++){bkchk(sea.fish[bki].g.position.x,sea.fish[bki].g.position.y,sea.fish[bki].g.position.z);if(sea.fish[bki].fish[0])bkchk(sea.fish[bki].fish[0].g.position.x,sea.fish[bki].fish[0].g.position.y,sea.fish[bki].fish[0].g.position.z);}var bksets=[sea.rays,sea.turtles,sea.jellies,sea.octos,sea.nudis,sea.crabs,sea.dolphins,sea.sharks,sea.gulls];for(var bks2=0;bks2<bksets.length;bks2++){var bkarr=bksets[bks2];for(var bki2=0;bki2<bkarr.length;bki2++)bkchk(bkarr[bki2].g.position.x,bkarr[bki2].g.position.y,bkarr[bki2].g.position.z);}if(bkd<70&&JOE.flipT<=0){JOE.buckT-=dtReal;if(JOE.buckT<=0){JOE.buckT=2.5+Math.random()*3;JOE.buckA=1;if(AC)sfx.bubble();}}if(JOE.buckA>0){JOE.buckA-=dtReal*1.5;var bkp=1-Math.max(0,Math.min(1,JOE.buckA));var bkl=Math.sin(bkp*Math.PI);var bkja=Math.atan2(-(bkz-JOE.g.position.z),bkx-JOE.g.position.x);JOE.g.rotation.y+=(bkja-JOE.g.rotation.y)*Math.min(1,dtReal*8);JOE.g.rotation.x+=bkl*.5;var bkdx=bkx-JOE.g.position.x,bkdz=bkz-JOE.g.position.z,bkdl=Math.sqrt(bkdx*bkdx+bkdz*bkdz)||1;JOE.g.position.x+=bkdx/bkdl*bkl*1.2;JOE.g.position.z+=bkdz/bkdl*bkl*1.2;}if(JOE.poopT===undefined)JOE.poopT=20+Math.random()*40;JOE.poopT-=dtReal;
   if(JOE.poopT<=0){JOE.poopT=25+Math.random()*40;
    var pax=new THREE.Vector3(0,-1,0).applyQuaternion(JOE.g.quaternion);pax.x+=rnd(-.15,.15);pax.z+=rnd(-.15,.15);pax.normalize();
    var pel=new THREE.Group();
-   pel.add(new THREE.Mesh(new THREE.CylinderGeometry(.05,.085,1.25,10),new THREE.MeshLambertMaterial({color:0xf79ac0})));
-   var pcap=new THREE.Mesh(new THREE.SphereGeometry(.062,8,6),new THREE.MeshLambertMaterial({color:0xe8448f}));pcap.scale.set(.82,.6,.82);pcap.position.y=.66;pel.add(pcap);
-   for(var pr=0;pr<3;pr++){var ring=new THREE.Mesh(new THREE.TorusGeometry(.062+pr*.011,.012,6,12),new THREE.MeshLambertMaterial({color:0xe8448f}));ring.rotation.x=Math.PI/2;ring.position.y=.32-pr*.42;pel.add(ring);}
+   pel.add(new THREE.Mesh(new THREE.CylinderGeometry(.05,.085,1.25,22),new THREE.MeshLambertMaterial({color:0xf79ac0})));
+   var pcap=new THREE.Mesh(new THREE.SphereGeometry(.075,18,12),new THREE.MeshLambertMaterial({color:0xe8448f}));pcap.scale.set(1,.8,1);pcap.position.y=.63;pel.add(pcap);
+   for(var pr=0;pr<3;pr++){var vpts=[],vv;for(vv=0;vv<=16;vv++){var vu=vv/16,vr=.056+vu*.034,va=pr*2.094+vu*4.712;vpts.push(new THREE.Vector3(Math.cos(va)*vr,-.6+vu*1.22,Math.sin(va)*vr));}var vein=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(vpts),48,.013,6,false),new THREE.MeshLambertMaterial({color:0xe8448f}));pel.add(vein);}
    pel.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),pax);
    scene.add(pel);
    POOPS.push({m:pel,t:5,axis:pax,q:pel.quaternion.clone()});
