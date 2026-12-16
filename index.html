@@ -1552,7 +1552,7 @@ function updateCreatures(dt,t,dtReal,tReal){
  }
  if(JOE){
   var jspd=P.vel.length(),jtx,jtz;
-  if(JOE.latched){var lf=(JOEV||(JOEV=new THREE.Vector3()));lf.set(P.vel.x,0,P.vel.z);if(lf.lengthSq()<.01)camera.getWorldDirection(lf);lf.y=0;if(lf.lengthSq()<.0001)lf.set(1,0,0);lf.normalize();var jy=P.pos.y-.95+Math.sin(t*3+JOE.phase)*.1;JOE.g.position.x+=(P.pos.x+lf.x*2.2-JOE.g.position.x)*Math.min(1,dt*8);JOE.g.position.y+=(jy-JOE.g.position.y)*Math.min(1,dt*8);JOE.g.position.z+=(P.pos.z+lf.z*2.2-JOE.g.position.z)*Math.min(1,dt*8);var ja=Math.atan2(-lf.z,lf.x);JOE.g.rotation.y+=(ja-JOE.g.rotation.y)*Math.min(1,dt*6);var jd=JOE.g.position.distanceTo(P.pos);}
+  if(JOE.latched){var lf=(JOEV||(JOEV=new THREE.Vector3()));lf.set(P.vel.x,0,P.vel.z);if(lf.lengthSq()<.01)camera.getWorldDirection(lf);lf.y=0;if(lf.lengthSq()<.0001)lf.set(1,0,0);lf.normalize();var jy=camera.position.y-.55+Math.sin(t*3+JOE.phase)*.1;JOE.g.position.x+=(P.pos.x+lf.x*2.2-JOE.g.position.x)*Math.min(1,dt*8);JOE.g.position.y+=(jy-JOE.g.position.y)*Math.min(1,dt*8);JOE.g.position.z+=(P.pos.z+lf.z*2.2-JOE.g.position.z)*Math.min(1,dt*8);var ja=Math.atan2(-lf.z,lf.x);JOE.g.rotation.y+=(ja-JOE.g.rotation.y)*Math.min(1,dt*6);var jd=JOE.g.position.distanceTo(P.pos);}
   else if(jspd>.5){(JOEV||(JOEV=new THREE.Vector3())).set(P.vel.x,0,P.vel.z).normalize();jtx=P.pos.x-JOEV.x*3.8;jtz=P.pos.z-JOEV.z*3.8;}
   else{
    var jdx=JOE.g.position.x-P.pos.x,jdz=JOE.g.position.z-P.pos.z,jdd=Math.sqrt(jdx*jdx+jdz*jdz)||1;
