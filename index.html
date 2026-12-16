@@ -1634,6 +1634,7 @@ function updateCreatures(dt,t,dtReal,tReal){
    var jdx=JOE.g.position.x-P.pos.x,jdz=JOE.g.position.z-P.pos.z,jdd=Math.sqrt(jdx*jdx+jdz*jdz)||1;
    if(jdd>6){jtx=P.pos.x+jdx/jdd*2.5;jtz=P.pos.z+jdz/jdd*2.5;}else{jtx=JOE.g.position.x;jtz=JOE.g.position.z;}
   }
+  if(!JOE.latched){
   var jy=P.pos.y-.7+Math.sin(t*2+JOE.phase)*.3;
   var jwx=P.pos.x-JOE.g.position.x,jwz=P.pos.z-JOE.g.position.z,jwl=Math.sqrt(jwx*jwx+jwz*jwz)||1;
   var jsw=JOE.flipT>0?0:Math.sin(t*3.2+JOE.phase)*.45;
@@ -1646,6 +1647,7 @@ function updateCreatures(dt,t,dtReal,tReal){
   if(jd>130){JOE.g.position.copy(P.pos);JOE.g.position.x+=rnd(-6,6);JOE.g.position.z+=rnd(-6,6);JOE.g.position.y+=2;}
   var ja=Math.atan2(-(P.pos.z-JOE.g.position.z),P.pos.x-JOE.g.position.x);
   JOE.g.rotation.y+=(ja-JOE.g.rotation.y)*Math.min(1,dt*4);
+  }
   if(JOE.flipT>0){
    JOE.flipT-=dtReal;
    var fk=(JOE.flipD-JOE.flipT)*3;fk=fk>1?1:fk;
