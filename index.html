@@ -736,6 +736,11 @@ function makeJosefina(){
  }
  var pinkM=new THREE.MeshLambertMaterial({color:0xff4fa8,emissive:0xff4fa8,emissiveIntensity:.35});
  var dot=new THREE.Mesh(new THREE.BoxGeometry(.22,.04,.05),pinkM);dot.position.set(-.6,-.082,0);g.add(dot);
+ var pantM=new THREE.MeshBasicMaterial({color:0x141414});
+ var pant=new THREE.Mesh(new THREE.TorusGeometry(.37,.042,8,20),pantM);
+ pant.rotation.y=Math.PI/2;pant.position.set(-.42,.2,0);pant.scale.set(1.15,.78,1);g.add(pant);
+ var bow=new THREE.Mesh(new THREE.SphereGeometry(.05,6,5),new THREE.MeshBasicMaterial({color:0xffffff}));
+ bow.position.set(-.42,.5,0);bow.scale.set(1.4,.8,.8);g.add(bow);
  var pl=new THREE.Group();pl.position.set(-.8,.34,0);g.add(pl);
  for(i=0;i<7;i++){
   var ga=i/7*6.283;
@@ -1986,7 +1991,7 @@ function updateJoeRod(dt,t){
  }else{var s3=Math.max(.02,1-JOE.rodA/.35);JOE.rod.scale.y=s3;if(s3<=.03){scene.remove(JOE.rod);JOE.rod=null;JOE.rodPhase=0;JOE.moaned=false;}}
  if(JOE.rod)JOE.rod.position.set(JOE.g.position.x,JOE.g.position.y-.55,JOE.g.position.z);
 }
-var CUTMSG=['','','josefina flips over. joe knows EXACTLY what to do','he climbs aboard','THE ROD HAS BEEN RELEASED','the reef will never be the same','','and they part ways. what a night'];
+var CUTMSG=['','','josefina flips over. joe AND everyone else notices the panties','he climbs aboard','THE ROD HAS BEEN RELEASED','the reef will never be the same','','and they part ways. what a night'];
 var CUTDUR=[2.4,1.8,1.6,2.6,2.2,2.2,1.4,2.0];
 function cutMeet(){var mm=new THREE.Vector3((JOE.g.position.x+JF.g.position.x)/2,Math.max(JOE.g.position.y,JF.g.position.y),(JOE.g.position.z+JF.g.position.z)/2);if(mm.y>-3)mm.y=-3;return mm;}
 function startCut(){
