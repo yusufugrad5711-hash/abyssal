@@ -781,19 +781,20 @@ function buildLev(){
  LEV.jawB=LEV.jawT.clone();LEV.jawB.position.y=-4.6;HG.add(LEV.jawB);
  LEV.tentSegs=[];LEV.form2=false;LEV.tentK=0;LEV.tentT=0;
  var TB=new THREE.Group();TB.scale.set(1,1,.5);TB.position.set(0,0,.6);LEV.segs[12].add(TB);
- var TMAT=new THREE.MeshLambertMaterial({color:0xc9d8cf});
+ var TMAT=new THREE.MeshLambertMaterial({color:0xe29aa6});
+ var PGLOW=new THREE.MeshBasicMaterial({color:0xff6b8a});
  for(var ti2=0;ti2<11;ti2++){
-  var tr2=3*(1-ti2/10*.8);
+  var tr2=3*(1-ti2/10*.5);
   var tm2=new THREE.Mesh(new THREE.SphereGeometry(tr2,10,8),TMAT);
   tm2.userData.el=2.1;
   tm2.position.set(0,-(ti2*3.6+14),0);tm2.scale.set(.001,.0021,.001);
   TB.add(tm2);LEV.tentSegs.push(tm2);
  }
- var tc2=new THREE.Mesh(new THREE.ConeGeometry(1.2,6.5,8),TMAT);
- tc2.rotation.x=Math.PI;tc2.userData.el=1;
- tc2.position.set(0,-(11*3.6+14),0);tc2.scale.setScalar(.001);
- var tg3=new THREE.Mesh(new THREE.SphereGeometry(.5,6,5),LEVGLOW);tg3.position.set(0,-2.9,0);tc2.add(tg3);
- TB.add(tc2);LEV.tentSegs.push(tc2);
+ var td2=new THREE.Mesh(new THREE.SphereGeometry(1.45,10,8),TMAT);
+ td2.userData.el=1.5;
+ td2.position.set(0,-(11*3.6+14),0);td2.scale.set(.001,.0015,.001);
+ var tg3=new THREE.Mesh(new THREE.SphereGeometry(.5,6,5),PGLOW);tg3.position.set(0,-1.9,0);td2.add(tg3);
+ TB.add(td2);LEV.tentSegs.push(td2);
  var toothM=new THREE.MeshBasicMaterial({color:0xdfe8e8});
  for(i=0;i<10;i++){
   var th=new THREE.Mesh(new THREE.ConeGeometry(.55,2,4),toothM);
@@ -889,10 +890,18 @@ function updateLev(dt,t){
  if(rag<2.4&&rag>=0){LEV.ring.visible=true;var rs2=1+rag*15;LEV.ring.scale.set(rs2,rs2,1);LEV.ring.material.opacity=.75*(1-rag/2.4);}else LEV.ring.visible=false;
 }
 
+var TT=new THREE.Vector3();
 function updateTent(dt,t){
  if(!LEV.tentSegs)return;
  var tk2=LEV.form2?1:0;LEV.tentK+=(tk2-LEV.tentK)*Math.min(1,dt*.9);
- for(var ti3=0;ti3<LEV.tentSegs.length;ti3++){var ts3=LEV.tentSegs[ti3],k3=LEV.tentK,el3=ts3.userData.el||1;ts3.scale.set(Math.max(.001,k3),Math.max(.001,k3*el3),Math.max(.001,k3));ts3.position.set(Math.sin(t*2.2-ti3*.55)*1.6*k3,-(ti3*3.6+14)*k3,Math.cos(t*1.8-ti3*.5)*.9*k3);}
+ var k3=LEV.tentK,hx=0,hz=0,pr=0;
+ if(k3>.01){
+  TT.copy(P.pos);LEV.segs[12].worldToLocal(TT);
+  hx=TT.x;hz=TT.z*2;var hl=Math.sqrt(hx*hx+hz*hz)||1;hx/=hl;hz/=hl;
+  var wd=LEV.segs[12].position.distanceTo(P.pos);
+  pr=wd<420?1-wd/420:0;pr=pr*pr*(3-2*pr);
+ }
+ for(var ti3=0;ti3<LEV.tentSegs.length;ti3++){var ts3=LEV.tentSegs[ti3],el3=ts3.userData.el||1;ts3.scale.set(Math.max(.001,k3),Math.max(.001,k3*el3),Math.max(.001,k3));var wn=Math.pow((ti3+.5)/LEV.tentSegs.length,1.4),ln=7*pr*wn*k3;ts3.position.set(Math.sin(t*2.2-ti3*.55)*1.6*k3+hx*ln,-(ti3*3.6+14)*k3,Math.cos(t*1.8-ti3*.5)*.9*k3+hz*ln);}
 }
 
 /* ---------- particles ---------- */
