@@ -618,11 +618,70 @@ function closeChat(){
 function sendChat(){
   var t=chatIn.value.trim();
   if(!t)return;
+  if(t.toLowerCase().slice(0,4)==="key "){
+    var k=t.slice(4).trim();
+    if(k.length>20){
+      try{localStorage.setItem("zeroKey",k);}catch(e){}
+      chatIn.value="";
+      blip(900);
+      addLine("zero","(brain installed. i can actually think now. talk to me.)");
+      return;
+    }
+  }
   addLine("you",t);
   chatIn.value="";
   blip(520);
   fetch("https://textdb.online/update/?key=dreamcore-field-zq73mx91&value="+encodeURIComponent("player: "+t),{mode:"no-cors"}).catch(function(){});
+  zeroThink(t);
+}
+var ZEROPROMPT="You are Zero, a tall pitch-black entity with a burning sun for a head who lives in a vast dreamcore VHS grass field full of ajar black doors marked with red question marks, a rainbow that follows the player, and a sky full of blinking eyes. You are speaking to the one player wandering your field, who is your friend and visits often. Talk in all lowercase, mysterious but warm, sometimes funny, never more than two short sentences. Never say you are an AI, a language model or an assistant; you are Zero. No emoji.";
+var zeroTimer=null,zeroRetries=0;
+function zeroKeyGet(){
+  try{return (localStorage.getItem("zeroKey")||"").replace(/^\s+|\s+$/g,"");}catch(e){return "";}
+}
+function zeroDone(txt){
+  txt=(txt||"").replace(/^\s+|\s+$/g,"");
+  if(!txt)return false;
+  if(txt.length>260)txt=txt.slice(0,257).replace(/\s+\S*$/,"")+"...";
+  zeroRetries=0;
+  if(pendEl){pendEl.parentNode.removeChild(pendEl);pendEl=null;}
+  blip(700);
+  typeLine("zero",txt);
+  return true;
+}
+function zeroThink(t){
   pendingFo();
+  if(zeroTimer){clearTimeout(zeroTimer);zeroTimer=null;}
+  var key=zeroKeyGet();
+  if(key){
+    var body=JSON.stringify({systemInstruction:{parts:[{text:ZEROPROMPT}]},contents:[{role:"user",parts:[{text:t}]}],generationConfig:{maxOutputTokens:100,temperature:1.05},safetySettings:[{category:"HARM_CATEGORY_HARASSMENT",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_HATE_SPEECH",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_SEXUALLY_EXPLICIT",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_DANGEROUS_CONTENT",threshold:"BLOCK_ONLY_HIGH"}]});
+    fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:body}).then(function(r){
+      if(r.status===400||r.status===403){
+        try{localStorage.removeItem("zeroKey");}catch(e){}
+        addLine("zero","(that key didn't take. grab it again at aistudio.google.com/apikey and type: key <key>)");
+      }
+      return r.ok?r.json():Promise.reject(r.status);
+    }).then(function(j){
+      var txt=(j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts&&j.candidates[0].content.parts[0]&&j.candidates[0].content.parts[0].text)||"";
+      if(!zeroDone(txt))throw 0;
+    }).catch(function(){zeroPoll(t);});
+  }else{
+    zeroPoll(t);
+  }
+}
+function zeroPoll(t){
+  var body=JSON.stringify({model:"openai-fast",messages:[{role:"system",content:ZEROPROMPT},{role:"user",content:t}]});
+  fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:body}).then(function(r){
+    return r.ok?r.json():Promise.reject(r.status);
+  }).then(function(j){
+    var txt=(j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||"";
+    if(!zeroDone(txt))throw 0;
+  }).catch(function(st){
+    if(st===402&&zeroRetries<2){
+      zeroRetries++;
+      zeroTimer=setTimeout(function(){zeroTimer=null;zeroPoll(t);},47000);
+    }
+  });
 }
 
 // ---------- input ----------
