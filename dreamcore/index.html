@@ -655,7 +655,7 @@ function zeroThink(t){
   var key=zeroKeyGet();
   if(key){
     var body=JSON.stringify({systemInstruction:{parts:[{text:ZEROPROMPT}]},contents:[{role:"user",parts:[{text:t}]}],generationConfig:{maxOutputTokens:100,temperature:1.05},safetySettings:[{category:"HARM_CATEGORY_HARASSMENT",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_HATE_SPEECH",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_SEXUALLY_EXPLICIT",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_DANGEROUS_CONTENT",threshold:"BLOCK_ONLY_HIGH"}]});
-    fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:body}).then(function(r){
+    fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:body}).then(function(r){
       if(r.status===400||r.status===403){
         try{localStorage.removeItem("zeroKey");}catch(e){}
         addLine("zero","(that key didn't take. grab it again at aistudio.google.com/apikey and type: key <key>)");
