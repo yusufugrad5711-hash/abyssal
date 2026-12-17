@@ -1919,7 +1919,7 @@ function updateCreatures(dt,t,dtReal,tReal){
    if(po.t<=0){scene.remove(po.m);POOPS.splice(pi,1);}}for(var wi=WBURSTS.length-1;wi>=0;wi--){var wb2=WBURSTS[wi];wb2.t-=dtReal;wb2.v.y-=9*dtReal;wb2.m.position.addScaledVector(wb2.v,dtReal);var wsc=Math.max(.01,wb2.t/1.15);wb2.m.scale.setScalar(wsc);wb2.m.material.opacity=wsc*.95;if(wb2.t<=0){scene.remove(wb2.m);WBURSTS.splice(wi,1);}}
  if(!CUT.on)updateJosefina(dt,tReal,t);
  }
- if(MYN&&!CUT.on)updateMyNudi(dtw,tReal,t);
+ if(MYN&&!CUT.on)updateMyNudi(dt,tReal,t);
  for(i=0;i<sea.crabs.length;i++){
   var cr=sea.crabs[i];
   cr.t-=dt;
@@ -2122,7 +2122,7 @@ var CUTMSG=['','they find a quiet spot on the reef','joe does a little dance. sh
 var CUTDUR=[4.5,4,5,4,5,4.5,4.5,8.5,5.5,4.5,4.5,5];
 var CUTSADMSG=['','they find a quiet spot on the reef. the leviathan drifts closer','joe steps aside to watch. she pretends not to notice him noticing','josefina flips over. the leviathan AND everyone else notices the panties','the panties have seen enough. they fly off','she waits. the water goes still','THE ROD HAS BEEN RELEASED. the leviathan leans in','the reef will never be the same','josefina lets out THE moan','the rod pulses. slowly. it is going back in him','the pink dot fades. joe is just a normal nudibranch now. my best pal',''];
 function parkLevSad(){
- var mm=CUT.meet,hx=mm.x-12,hy=Math.min(mm.y+5,-4),hz=mm.z-9;
+ var mm=CUT.meet,hx=mm.x-26,hy=Math.min(mm.y+9,-10),hz=mm.z-20;
  var head=LEV.segs[0];head.position.set(hx,hy,hz);
  var dx=mm.x-hx,dz=mm.z-hz,dl=Math.sqrt(dx*dx+dz*dz)||1;dx/=dl;dz/=dl;
  var i;for(i=1;i<LEV.segs.length;i++){
@@ -2140,7 +2140,7 @@ function startCut(sad){
  if(JF.gagSeq>=0){msg('one moment at a time',2.5);return;}
  if(JOE.rodPhase&&JOE.rodPhase>0){if(JOE.rod){scene.remove(JOE.rod);JOE.rod=null;}JOE.rodPhase=0;}
  CUT.on=true;CUT.t=0;CUT.ph=0;CUT.pt=0;CUT.lastPh=-1;CUT.shake=0;CUT.ang=rnd(0,6.28);CUT.sad=!!sad;CUT.sqT=0;
- CUT.meet=cutMeet();CUT.joe0=JOE.g.position.clone();CUT.jf0=JF.g.position.clone();
+ CUT.meet=cutMeet();if(sad)CUT.meet.y=Math.min(CUT.meet.y,heightAt(CUT.meet.x,CUT.meet.z)-22);CUT.joe0=JOE.g.position.clone();CUT.jf0=JF.g.position.clone();
  CUT.wasSB=SBY;if(SBY){SBY=false;if(SBD)SBD.g.visible=false;}
  document.getElementById('cbT').classList.add('on');document.getElementById('cbB').classList.add('on');
  if(CUT.sad){CUT.lev0=LEV.state;LEV.state='idle';LEV.grab=false;parkLevSad();sfx.god();msg('...somewhere quiet... and something enormous is watching...',5);return;}
