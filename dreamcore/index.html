@@ -1350,7 +1350,7 @@ function zeroPoll(t){
   var mh=memLoad();if(mh.length>40)mh=mh.slice(-40);
   for(var mi2=0;mi2<mh.length;mi2++){msgs.push({role:mh[mi2].r==="zero"?"assistant":"user",content:mh[mi2].t});}
   msgs.push({role:"user",content:t});
-  var body=JSON.stringify({model:"openai-fast",messages:msgs});
+  var body=JSON.stringify({model:"openai",messages:msgs});
   fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:body}).then(function(r){
     return r.ok?r.json():Promise.reject(r.status);
   }).then(function(j){
