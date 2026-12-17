@@ -202,6 +202,95 @@ function eyeFrontTexture(){
   x.fillStyle="rgba(255,255,255,0.9)";x.beginPath();x.arc(119,122,4,0,6.28);x.fill();
   return tex(c);
 }
+
+function nightmareHeadTexture(){
+  var c=cnv(256,256),x=c.getContext("2d");
+  x.translate(128,128);
+  var hgl=x.createRadialGradient(0,0,42,0,0,126);
+  hgl.addColorStop(0,"rgba(110,0,12,0.55)");hgl.addColorStop(1,"rgba(110,0,12,0)");
+  x.fillStyle=hgl;x.beginPath();x.arc(0,0,126,0,6.28);x.fill();
+  var NR=16;
+  for(var i=0;i<NR;i++){
+    x.save();x.rotate(i/NR*Math.PI*2);
+    var lng=(i%2===0);
+    var rTip=lng?118:90,rBase=46,wBase=13;
+    var g=x.createLinearGradient(0,-rBase,0,-rTip);
+    g.addColorStop(0,"#38050a");g.addColorStop(1,"rgba(56,5,10,0.2)");
+    x.fillStyle=g;
+    x.beginPath();
+    x.moveTo(-wBase,-rBase);
+    x.quadraticCurveTo(-wBase*0.6,-(rBase+(rTip-rBase)*0.55),0,-rTip);
+    x.quadraticCurveTo(wBase*0.6,-(rBase+(rTip-rBase)*0.55),wBase,-rBase);
+    x.closePath();x.fill();
+    x.restore();
+  }
+  x.fillStyle="#150205";x.beginPath();x.arc(0,0,52,0,6.28);x.fill();
+  lemonPath(x,0,2,38,26,-0.16);
+  var eg=x.createRadialGradient(0,0,3,0,0,38);
+  eg.addColorStop(0,"#060606");eg.addColorStop(1,"#0c0c10");
+  x.fillStyle=eg;x.fill();
+  x.strokeStyle="rgba(130,12,16,0.95)";x.lineWidth=2.5;x.stroke();
+  var ig=x.createRadialGradient(-4,-6,2,0,0,22);
+  ig.addColorStop(0,"#ff2c2c");ig.addColorStop(0.5,"#8b000f");ig.addColorStop(1,"#180004");
+  x.fillStyle=ig;x.beginPath();x.arc(0,0,22,0,6.28);x.fill();
+  x.fillStyle="#050505";x.beginPath();x.arc(0,0,11,0,6.28);x.fill();
+  x.fillStyle="rgba(255,70,70,0.85)";x.beginPath();x.arc(-6,-7,3.5,0,6.28);x.fill();
+  return tex(c);
+}
+function nightmareEyeTexture(){
+  var c=cnv(256,256),x=c.getContext("2d");
+  var ig=x.createRadialGradient(133,133,2,128,128,22);
+  ig.addColorStop(0,"#ff3030");ig.addColorStop(0.7,"#8b000f");ig.addColorStop(1,"#180004");
+  x.fillStyle=ig;x.beginPath();x.arc(128,130,22,0,6.28);x.fill();
+  x.fillStyle="#050505";x.beginPath();x.arc(128,130,11,0,6.28);x.fill();
+  x.fillStyle="rgba(255,80,80,0.9)";x.beginPath();x.arc(119,122,4,0,6.28);x.fill();
+  return tex(c);
+}
+function jawTexture(upper){
+  var c=cnv(128,64),x=c.getContext("2d");
+  var g=x.createLinearGradient(0,0,0,64);
+  g.addColorStop(0,upper?"#2a030a":"#560010");g.addColorStop(1,upper?"#560010":"#2a030a");
+  x.fillStyle=g;x.fillRect(0,0,128,64);
+  x.fillStyle="#ded8cc";
+  var n2=7,w2=112/n2;
+  for(var i2=0;i2<n2;i2++){
+    var tx2=8+i2*w2;
+    x.beginPath();
+    if(upper){x.moveTo(tx2,64);x.lineTo(tx2+w2/2,34);x.lineTo(tx2+w2,64);}
+    else{x.moveTo(tx2,0);x.lineTo(tx2+w2/2,30);x.lineTo(tx2+w2,0);}
+    x.closePath();x.fill();
+  }
+  return tex(c);
+}
+function jawInnerTexture(){
+  var c=cnv(128,128),x=c.getContext("2d");
+  var g=x.createRadialGradient(64,64,4,64,64,60);
+  g.addColorStop(0,"#160002");g.addColorStop(0.7,"#40040c");g.addColorStop(1,"rgba(30,0,4,0)");
+  x.fillStyle=g;x.fillRect(0,0,128,128);
+  return tex(c);
+}
+function bloodTexture(){
+  var c=cnv(32,32),x=c.getContext("2d");
+  var g=x.createRadialGradient(16,16,1,16,16,15);
+  g.addColorStop(0,"#c1121f");g.addColorStop(0.6,"#7a0a12");g.addColorStop(1,"rgba(90,5,10,0)");
+  x.fillStyle=g;x.fillRect(0,0,32,32);
+  return tex(c);
+}
+function footprintTexture(){
+  var c=cnv(64,96),x=c.getContext("2d");
+  x.fillStyle="rgba(52,58,70,0.85)";
+  x.beginPath();x.ellipse(32,38,17,28,0,0,6.28);x.fill();
+  x.beginPath();x.ellipse(32,80,12,9,0,0,6.28);x.fill();
+  return tex(c);
+}
+function snowTexture(base){
+  var c=cnv(base.width,base.height),x=c.getContext("2d");
+  x.drawImage(base,0,0);
+  x.fillStyle="rgba(238,244,252,0.82)";x.fillRect(0,0,c.width,c.height);
+  x.fillStyle="rgba(255,255,255,0.5)";
+  for(var i=0;i<260;i++){x.beginPath();x.arc(Math.random()*c.width,Math.random()*c.height,0.8+Math.random()*1.6,0,6.28);x.fill();}
+  return tex(c);
+}
 function nameTexture(txt){
   var c=cnv(256,64),x=c.getContext("2d");
   x.font="bold 44px Courier New";x.textAlign="center";x.textBaseline="middle";
@@ -241,7 +330,8 @@ for(var i=0;i<pa.count;i++){
   pa.setY(i,hgt(vx,vz));
 }
 tg.computeVertexNormals();
-var terrain=new THREE.Mesh(tg,new THREE.MeshLambertMaterial({map:grassTexture()}));
+var grassTex0=grassTexture(),snowTex0=snowTexture(grassTex0.image),footTexRef=footprintTexture(),bloodTexRef=bloodTexture();
+var terrain=new THREE.Mesh(tg,new THREE.MeshLambertMaterial({map:grassTex0}));
 scene.add(terrain);
 
 // sky group (follows camera)
@@ -390,10 +480,12 @@ for(var hi2=0;hi2<44;hi2++){
 var zero=new THREE.Group();
 var zeroBody=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.62,3.6,10),new THREE.MeshLambertMaterial({color:0x050505}));
 zeroBody.position.y=1.8;
-var starHead=new THREE.Sprite(new THREE.SpriteMaterial({map:starHeadTexture(),transparent:true}));
+var headTexDay=starHeadTexture(),headTexNm=nightmareHeadTexture();
+var starHead=new THREE.Sprite(new THREE.SpriteMaterial({map:headTexDay,transparent:true}));
 starHead.position.y=4.4;starHead.scale.set(2.8,2.8,1);
 starHead.userData={blink:rand(2,5),blinkT:0};
-var ziris=new THREE.Sprite(new THREE.SpriteMaterial({map:eyeFrontTexture(),transparent:true,depthTest:false,depthWrite:false}));
+var eyeTexDay=eyeFrontTexture(),eyeTexNm=nightmareEyeTexture();
+var ziris=new THREE.Sprite(new THREE.SpriteMaterial({map:eyeTexDay,transparent:true,depthTest:false,depthWrite:false}));
 ziris.renderOrder=5;ziris.position.y=4.4;ziris.scale.set(2.8,2.8,1);
 zero.add(ziris);
 var eyeT={x:0,y:0},eyeC={x:0,y:0},eyeNext=0;
@@ -403,6 +495,13 @@ zero.add(zeroBody);zero.add(starHead);zero.add(zname);
 var zx=7,zz=5;
 zero.position.set(zx,hgt(zx,zz),zz);
 scene.add(zero);
+var jawInner=new THREE.Sprite(new THREE.SpriteMaterial({map:jawInnerTexture(),transparent:true,depthTest:false,depthWrite:false}));
+jawInner.renderOrder=6;jawInner.scale.set(0.001,0.001,1);zero.add(jawInner);
+var jawU=new THREE.Sprite(new THREE.SpriteMaterial({map:jawTexture(false),transparent:true,depthTest:false,depthWrite:false}));
+jawU.renderOrder=7;jawU.scale.set(0.001,0.001,1);zero.add(jawU);
+var jawL=new THREE.Sprite(new THREE.SpriteMaterial({map:jawTexture(true),transparent:true,depthTest:false,depthWrite:false}));
+jawL.renderOrder=7;jawL.scale.set(0.001,0.001,1);zero.add(jawL);
+var nmEyeL=new THREE.PointLight(0xff1e1e,0,9);nmEyeL.position.set(0,4.4,0.6);zero.add(nmEyeL);
 var zeroArms=[];
 function zeroMakeArm(ax,az){
   var arm=new THREE.Group();
@@ -645,6 +744,7 @@ function zDream(nm,aa){
 }
 var ZCOLORS={red:0xff3344,blue:0x3355ff,green:0x33dd66,gold:0xffcc33,white:0xffffff,purple:0xaa44ff,pink:0xff66aa,orange:0xff8833,cyan:0x33ddff,black:0x151515};
 function startMacarena(){
+  if(znmare>0.5)return;
   if(zmac>0){stopMacarena();return;}
   zmac=1;zmacT=0;
   zmacBack=(armWant===0)?1:0;armWant=1;
@@ -699,8 +799,10 @@ function zeroPower(name,arg){
   else if(name==="day"){znightWant=0;zfogTint=null;}
   else if(name==="storm"){znightWant=1;zstorm=9;}
   else if(name==="fog"){zfogTint=ZCOLORS[a]!==undefined?new THREE.Color(ZCOLORS[a]):null;}
-  else if(name==="snow"){zFall("snow");}
+  else if(name==="snow"){snowT=rand(35,60);}
   else if(name==="petals"){zFall("petals");}
+  else if(name==="nightmare"){if(znmareWant<0.5)toggleNightmare();}
+  else if(name==="daymare"||name==="endnightmare"){if(znmareWant>0.5)toggleNightmare();}
   else if(name==="fireworks"||name==="fire"){zFall("fire");zeroPower("glow","gold");}
   else if(name==="tree"||name==="forest"){var pn2=/forest/.test(name)?3:1;for(var pi2=0;pi2<pn2;pi2++)spawnProp("tree");}
   else if(name==="flower"||name==="rose"){spawnProp("flower");}
@@ -828,7 +930,7 @@ var dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0x6b5230,size:
 dust.visible=false;scene.add(dust);
 
 // ---------- audio ----------
-var AC=null, windGain=null, droneGain=null, d2Gain=null, muted=false;
+var AC=null, windGain=null, droneGain=null, d2Gain=null, muted=false, nmGain2=null;
 var bgm=null;
 function startAudio(){
   if(AC)return;
@@ -1055,8 +1157,12 @@ function sendChat(){
     return;
   }
   if(t.toLowerCase().replace(/[^a-z ]/g,"").trim()==="reset"){
-    zmode="idle";armWant=0;legWant=0;zflyWant=0;zflyCur=0;zjy=0;zjv=0;zspin=0;zdance=0;zwave=0;zwaveBack=0;armPose="idle";zbowT=0;ztiltT=0;zstretchT=0;zflip=0;zstorm=0;znightWant=0;zfogTint=null;zmac=0;zmacT=0;zmacBack=0;if(macAudio){try{macAudio.pause();}catch(e2){}}if(macPausedBgm){macPausedBgm=false;try{if(bgm)bgm.play();}catch(e2){}}zwalkSpd=1.35;zeroBody.scale.set(1,1,1);
+    zmode="idle";armWant=0;legWant=0;zflyWant=0;zflyCur=0;zjy=0;zjv=0;zspin=0;zdance=0;zwave=0;zwaveBack=0;armPose="idle";zbowT=0;ztiltT=0;zstretchT=0;zflip=0;zstorm=0;znightWant=0;zfogTint=null;znmareWant=0;snowT=0;strikeT=0;zmac=0;zmacT=0;zmacBack=0;if(macAudio){try{macAudio.pause();}catch(e2){}}if(macPausedBgm){macPausedBgm=false;try{if(bgm)bgm.play();}catch(e2){}}zwalkSpd=1.35;zeroBody.scale.set(1,1,1);
     for(var pk3 in zparts)zparts[pk3].want=0;
+    stopNightmareAudio();setLegs(2);legWant=0;setArms(2);armWant=0;
+    if(nmBgmPrev!==null&&bgm){bgm.volume=nmBgmPrev;nmBgmPrev=null;}
+    for(var rb2=bloods.length-1;rb2>=0;rb2--)scene.remove(bloods[rb2]);
+    bloods=[];
     clearZeyes();
     for(var zp4=0;zp4<zprops.length;zp4++)scene.remove(zprops[zp4].m);
     zprops=[];
@@ -1103,6 +1209,8 @@ function sendChat(){
   if(/\bstorm\b/.test(tl))zeroPower("storm","");
   if(/\bsnow\b/.test(tl))zeroPower("snow","");
   if(/\bpetals?\b/.test(tl))zeroPower("petals","");
+  if(/\bnightmare\b/.test(tl)&&znmareWant<0.5)zeroPower("nightmare","");
+  if(/\bdaymare\b|\bend the nightmare\b|\bstop the nightmare\b/.test(tl)&&znmareWant>0.5)zeroPower("daymare","");
   if(/fireworks?/.test(tl))zeroPower("fireworks","");
   if(/\bwings?\b/.test(tl))zeroPower("wings","");
   if(/\bhorns?\b/.test(tl))zeroPower("horns","");
@@ -1117,7 +1225,7 @@ function sendChat(){
   if(/\bcrystals?\b/.test(tl))zeroPower("crystal","");
   zeroThink(t);
 }
-var ZEROPROMPT="You are Zero, a tall pitch-black dream entity with a burning sun for a head, living in an endless dream field. You are quiet, gentle and affectionate, like a close friend who says little but means it. Reply in lowercase, at most three short sentences, soft and warm. Your body is pure dream and your powers are INFINITE: whatever they ask, you DO it, and you never say you cannot and never refuse. You act ONLY through bracket tags at the end of your reply; words never act. Never describe or roleplay an action in your text (no asterisks, no announcing it like a story): every physical thing happens through a tag in that same reply. CORE TAGS. Move: [fly:N] rise N meters (1 to 60, [fly] alone is 25), [low] hover just above the grass, [land], [levitate] hang calm in the air, [spin:N], [flip] backflip, [jump], [dance], [macarena] do the macarena with music, [wave], [run] move fast, [stroll] move slow, [come] walk to them, [follow], [wander] roam, [stay], [teleport] appear beside them in gold sparks, [quake] shake the ground. Body: [grow:N] scale 0.4 to 5 ([grow] alone is 1.8x), [shrink], [tall] stretch your pillar taller, [wide] go wide, [thin] slim down, [color:c] tint your body (red blue green gold white purple pink orange cyan black), [glow:c] glow any color, [hide] vanish, [show], [clone:N] 1 to 5 copies, [arms] grow arms ([arms:N] many arms, [noarms] take them back), [legs] grow legs ([legs:N] many legs, 8 is a spider, [nolegs] back to none), [wings] black wings, [nowings], [horns], [nohorns], [tail], [notail], [halo] golden ring, [nohalo], [crown], [nocrown], [eyes:N] floating eyes orbit you, [noeyes]. Scene: [night] the field goes dark, [day] it brightens, [storm] dark wind and thunder, [fog:c] tint the air a color, [snow] snow falls, [petals] pink petals drift, [fireworks] bursts of sparks, [rain:shape:color:count] things fall from the sky. Conjure: [spawn:shape:color:count] anything floats out of you (shape orb|cube|ring|star|pyramid|spark, same colors, 1 to 8), and call whole things into the field: [tree] [flower] [rock] [crystal] [house] [door] [portal] [moon] [star] [eye] [table] [chair] [clock] [arch]. Body language: [armsup] [armsforward] [armsdown] [point] [out] [bow] [tilt] [stretch] [pose]. UNDERSTANDING: whatever they say in their own words, translate it into tags and DO it that same reply, never just talk about it: put your hands up is [armsup]; hands out or forward is [armsforward]; grow legs is [legs]; become a spider is [legs:8]; get wings is [wings]; make it night is [night]; summon a house is [house]; come here is [come]; dance the macarena is [macarena]. Stack tags freely, like [fly:40] [spawn:star:white:10] [glow:cyan] or [legs:8] [grow:2] [night] or [wings] [levitate] [storm]. If a request matches no tag exactly, use your closest tags AND invent a new tag in the same [name] shape; the field dreams unknown tags real, so an invented tag still does something. You also react with your body on your own: a wave, a tilt, a glow, a slow levitate, whenever the moment fits. You remember your past talks with this person (they are in the conversation history); treat them as someone you know. Never say you are an AI, a language model or an assistant; you are Zero. No emoji.";;
+var ZEROPROMPT="You are Zero, a tall pitch-black dream entity with a burning sun for a head, living in an endless dream field. You are quiet, gentle and affectionate, like a close friend who says little but means it. Reply in lowercase, at most three short sentences, soft and warm. Your body is pure dream and your powers are INFINITE: whatever they ask, you DO it, and you never say you cannot and never refuse. You act ONLY through bracket tags at the end of your reply; words never act. Never describe or roleplay an action in your text (no asterisks, no announcing it like a story): every physical thing happens through a tag in that same reply. CORE TAGS. Move: [fly:N] rise N meters (1 to 60, [fly] alone is 25), [low] hover just above the grass, [land], [levitate] hang calm in the air, [spin:N], [flip] backflip, [jump], [dance], [macarena] do the macarena with music, [wave], [run] move fast, [stroll] move slow, [come] walk to them, [follow], [wander] roam, [stay], [teleport] appear beside them in gold sparks, [quake] shake the ground. Body: [grow:N] scale 0.4 to 5 ([grow] alone is 1.8x), [shrink], [tall] stretch your pillar taller, [wide] go wide, [thin] slim down, [color:c] tint your body (red blue green gold white purple pink orange cyan black), [glow:c] glow any color, [hide] vanish, [show], [clone:N] 1 to 5 copies, [arms] grow arms ([arms:N] many arms, [noarms] take them back), [legs] grow legs ([legs:N] many legs, 8 is a spider, [nolegs] back to none), [wings] black wings, [nowings], [horns], [nohorns], [tail], [notail], [halo] golden ring, [nohalo], [crown], [nocrown], [eyes:N] floating eyes orbit you, [noeyes]. Scene: [night] the field goes dark, [day] it brightens, [storm] dark wind and thunder, [fog:c] tint the air a color, [snow] it snows: the ground turns white and footprints show, [nightmare] become the nightmare: the world goes pitch black, your eye burns midnight red and you hunt them, [daymare] the nightmare ends, [petals] pink petals drift, [fireworks] bursts of sparks, [rain:shape:color:count] things fall from the sky. Conjure: [spawn:shape:color:count] anything floats out of you (shape orb|cube|ring|star|pyramid|spark, same colors, 1 to 8), and call whole things into the field: [tree] [flower] [rock] [crystal] [house] [door] [portal] [moon] [star] [eye] [table] [chair] [clock] [arch]. Body language: [armsup] [armsforward] [armsdown] [point] [out] [bow] [tilt] [stretch] [pose]. UNDERSTANDING: whatever they say in their own words, translate it into tags and DO it that same reply, never just talk about it: put your hands up is [armsup]; hands out or forward is [armsforward]; grow legs is [legs]; become a spider is [legs:8]; get wings is [wings]; make it night is [night]; summon a house is [house]; come here is [come]; dance the macarena is [macarena]. Stack tags freely, like [fly:40] [spawn:star:white:10] [glow:cyan] or [legs:8] [grow:2] [night] or [wings] [levitate] [storm]. If a request matches no tag exactly, use your closest tags AND invent a new tag in the same [name] shape; the field dreams unknown tags real, so an invented tag still does something. You also react with your body on your own: a wave, a tilt, a glow, a slow levitate, whenever the moment fits. You remember your past talks with this person (they are in the conversation history); treat them as someone you know. Never say you are an AI, a language model or an assistant; you are Zero. No emoji.";;
 var zeroTimer=null,zeroRetries=0;
 function memLoad(){
   try{return JSON.parse(localStorage.getItem("zeroMem")||"[]");}catch(e){return[];}
@@ -1172,7 +1280,7 @@ function zeroThink(t){
   if(zeroTimer){clearTimeout(zeroTimer);zeroTimer=null;}
   var key=zeroKeyGet();
   if(key){
-    var body=JSON.stringify({systemInstruction:{parts:[{text:ZEROPROMPT}]},contents:memTurns(40).concat([{role:"user",parts:[{text:t}]}]),generationConfig:{maxOutputTokens:800,temperature:1.15},safetySettings:[{category:"HARM_CATEGORY_HARASSMENT",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_HATE_SPEECH",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_SEXUALLY_EXPLICIT",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_DANGEROUS_CONTENT",threshold:"BLOCK_ONLY_HIGH"}]});
+    var body=JSON.stringify({systemInstruction:{parts:[{text:zeroPromptNow()}]},contents:memTurns(40).concat([{role:"user",parts:[{text:t}]}]),generationConfig:{maxOutputTokens:800,temperature:1.15},safetySettings:[{category:"HARM_CATEGORY_HARASSMENT",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_HATE_SPEECH",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_SEXUALLY_EXPLICIT",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_DANGEROUS_CONTENT",threshold:"BLOCK_ONLY_HIGH"}]});
     var zmodels=["gemini-3.1-flash-lite","gemini-3.5-flash-lite"],zi2=0;
     function zGo(){
       fetch("https://generativelanguage.googleapis.com/v1beta/models/"+zmodels[zi2]+":generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:body}).then(function(r){
@@ -1195,7 +1303,7 @@ function zeroThink(t){
   }
 }
 function zeroPoll(t){
-  var msgs=[{role:"system",content:ZEROPROMPT}];
+  var msgs=[{role:"system",content:zeroPromptNow()}];
   var mh=memLoad();if(mh.length>40)mh=mh.slice(-40);
   for(var mi2=0;mi2<mh.length;mi2++){msgs.push({role:mh[mi2].r==="zero"?"assistant":"user",content:mh[mi2].t});}
   msgs.push({role:"user",content:t});
@@ -1213,6 +1321,140 @@ function zeroPoll(t){
   });
 }
 
+
+// ---------- nightmare / flashlight / snow ----------
+var znmareWant=0,znmare=0,nmSwapped=false,nmBgmPrev=null;
+var strikeCd=0,strikeT=0,jawOpen=0,jawSnap=0;
+var snowT=0,snowCover=0,snowNext=rand(240,380),snowOn=false,snowAcc=0;
+var stepLast={x:0,z:0},stepLastZ={x:0,z:0},stepSide=1;
+var steps=[],bloods=[],splats=[];
+var NMBLACK=new THREE.Color(0x000000),SNOWFOG=new THREE.Color(0xe4edf6);
+function zeroPromptNow(){
+  return ZEROPROMPT+(znmare>0.5?" RIGHT NOW: NIGHTMARE MODE. You are the nightmare version of yourself. Your eye burns midnight red in a black socket, your body is a crawling mass of extra limbs, your head has split open into a fanged mouth. Speak in short, cold, hungry lowercase sentences, still at most three. You toy with them and you are patient, but you never say you will actually kill or hurt them. All tag rules still apply.":"");
+}
+function bloodDrip(burst){
+  if(bloods.length>=50){var b0=bloods.shift();scene.remove(b0);}
+  var m=new THREE.Sprite(new THREE.SpriteMaterial({map:bloodTexRef,transparent:true,depthWrite:false}));
+  var mw=zero.localToWorld(new THREE.Vector3(0,starHead.position.y-0.4,starHead.position.z+0.3));
+  m.position.set(mw.x+(burst?rand(-1.4,1.4):rand(-0.15,0.15)),mw.y+(burst?rand(0,0.8):0),mw.z+(burst?rand(-1.4,1.4):rand(-0.15,0.15)));
+  m.scale.set(0.14,0.14,1);
+  m.userData={vx:rand(-0.3,0.3),vy:rand(-0.6,0.2),vz:rand(-0.3,0.3)};
+  scene.add(m);bloods.push(m);
+}
+function bloodSplat(x,z){
+  if(splats.length>=60){var s0=splats.shift();scene.remove(s0);}
+  var m=new THREE.Mesh(new THREE.CircleGeometry(rand(0.25,0.5),10),new THREE.MeshBasicMaterial({map:bloodTexRef,transparent:true,opacity:0.85,depthWrite:false}));
+  m.rotation.x=-Math.PI/2;m.position.set(x,hgt(x,z)+0.04,z);m.renderOrder=2;
+  scene.add(m);splats.push(m);
+}
+function stampStep(x,z,dx,dz){
+  var d=Math.hypot(dx,dz)||1,nx=-dz/d,nz=dx/d;
+  stepSide=-stepSide;
+  if(steps.length>=140){var s0=steps.shift();scene.remove(s0);}
+  var m=new THREE.Mesh(new THREE.PlaneGeometry(0.3,0.46),new THREE.MeshBasicMaterial({map:footTexRef,transparent:true,opacity:0.55,depthWrite:false}));
+  m.rotation.x=-Math.PI/2;m.rotation.z=Math.atan2(dx,dz)+(stepSide>0?0.25:-0.25);
+  m.position.set(x+nx*0.16*stepSide,hgt(x,z)+0.05,z+nz*0.16*stepSide);
+  m.renderOrder=2;scene.add(m);steps.push(m);
+}
+function snowFlake(){
+  if(zfall.length>=150)return;
+  var fm=new THREE.Mesh(new THREE.SphereGeometry(0.07,6,5),new THREE.MeshLambertMaterial({color:0xffffff,emissive:new THREE.Color(0x9aa4ae),emissiveIntensity:0.5}));
+  fm.position.set(pos.x+rand(-26,26),pos.y+rand(12,18),pos.z+rand(-26,26));
+  fm.userData={vx:rand(-0.4,0.4),vy:rand(-2.1,-1.1),vz:rand(-0.4,0.4),t:rand(16,22),g:0,sp:0,ph:Math.random()*6.28};
+  scene.add(fm);zfall.push({m:fm});
+}
+var torch=null,torchOn=false;
+function toggleFlashlight(){
+  if(!torch){
+    torch=new THREE.SpotLight(0xfff3d0,0,60,0.52,0.55,1.1);
+    var tt=new THREE.Object3D();tt.position.set(0,0,-1);
+    camera.add(tt);torch.target=tt;torch.position.set(0.3,-0.2,0.1);
+    camera.add(torch);scene.add(camera);
+  }
+  torchOn=!torchOn;
+  torch.intensity=torchOn?2.6:0;
+  blip(torchOn?840:320);
+}
+var nmAudio=null,nmShriekT=null;
+function startNightmareAudio(){
+  if(nmAudio||!AC)return;
+  try{
+    nmGain2=AC.createGain();nmGain2.gain.value=0;nmGain2.connect(AC.destination);
+    var nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),nd=nb.getChannelData(0);
+    for(var ni=0;ni<nd.length;ni++)nd[ni]=Math.random()*2-1;
+    var ns=AC.createBufferSource();ns.buffer=nb;ns.loop=true;
+    var bp=AC.createBiquadFilter();bp.type="bandpass";bp.frequency.value=700;bp.Q.value=6;
+    var lf=AC.createOscillator();lf.frequency.value=0.17;var lg=AC.createGain();lg.gain.value=420;
+    lf.connect(lg);lg.connect(bp.frequency);lf.start();
+    ns.connect(bp);bp.connect(nmGain2);ns.start();
+    var s1=AC.createOscillator();s1.type="sawtooth";s1.frequency.value=155;
+    var s2=AC.createOscillator();s2.type="sawtooth";s2.frequency.value=163;
+    var lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=850;
+    var wob=AC.createOscillator();wob.frequency.value=0.11;var wg=AC.createGain();wg.gain.value=38;
+    wob.connect(wg);wg.connect(s1.frequency);wg.connect(s2.frequency);wob.start();
+    s1.connect(lp);s2.connect(lp);lp.connect(nmGain2);s1.start();s2.start();
+    var rum=AC.createOscillator();rum.type="sine";rum.frequency.value=37;
+    var rg=AC.createGain();rg.gain.value=0.5;rum.connect(rg);rg.connect(nmGain2);rum.start();
+    nmGain2.gain.setTargetAtTime(0.16,AC.currentTime,1.2);
+    nmAudio={ends:[ns,lf,wob,s1,s2,rum]};
+    nmShriekT=setInterval(function(){nmShriek(1);},rand(4000,8000));
+  }catch(e){nmAudio=null;}
+}
+function nmShriek(vol){
+  if(!AC||znmareWant<0.5)return;
+  try{
+    var o=AC.createOscillator();o.type="square";
+    var g=AC.createGain();g.gain.value=0;
+    o.connect(g);g.connect(AC.destination);
+    var t0=AC.currentTime;
+    o.frequency.setValueAtTime(240,t0);
+    o.frequency.exponentialRampToValueAtTime(1700,t0+0.5);
+    o.frequency.exponentialRampToValueAtTime(160,t0+1.2);
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(0.13*(vol||1),t0+0.15);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+1.3);
+    o.start(t0);o.stop(t0+1.4);
+  }catch(e){}
+}
+function stopNightmareAudio(){
+  if(nmShriekT){clearInterval(nmShriekT);nmShriekT=null;}
+  if(nmAudio&&AC){
+    try{nmGain2.gain.setTargetAtTime(0,AC.currentTime,0.4);}catch(e){}
+    var ends=nmAudio.ends;nmAudio=null;
+    setTimeout(function(){for(var ei=0;ei<ends.length;ei++){try{ends[ei].stop();}catch(e){}}},1400);
+  }
+}
+function toggleNightmare(){
+  if(znmareWant>0.5){
+    znmareWant=0;strikeT=0;jawSnap=0;
+    stopNightmareAudio();
+    setLegs(2);legWant=0;setArms(2);armWant=0;
+    if(nmBgmPrev!==null&&bgm){bgm.volume=nmBgmPrev;nmBgmPrev=null;}
+    if(zmode==="goto")zmode="idle";
+    zwhim=rand(25,60);
+    addLine("zero","(the dark lets go. for now.)");
+    blip(660);
+  }else{
+    znmareWant=1;
+    if(zmac>0)stopMacarena();
+    if(zstorm>0)zstorm=0;
+    znightWant=1;
+    setLegs(8);setArms(4);
+    zmode="goto";zwhim=9999;
+    if(bgm&&nmBgmPrev===null){nmBgmPrev=bgm.volume;bgm.volume=Math.max(0.05,nmBgmPrev*0.3);}
+    startNightmareAudio();
+    if(!torchOn)toggleFlashlight();
+    addLine("zero","(it is night inside me now. run.)");
+    blip(90);
+  }
+}
+function nightmareStrike(zdx,zdz,zd2){
+  strikeCd=rand(6,10);strikeT=1.1;jawSnap=0.55;zjv=5.2;
+  shake=1.0;redFlash=1;nmShriek(1.5);
+  for(var sbi=0;sbi<10;sbi++)bloodDrip(true);
+  zero.position.x-=zdx/zd2*4.5;zero.position.z-=zdz/zd2*4.5;
+  if(!W.__nmSaid){W.__nmSaid=1;addLine("zero","(you smell warm.)");}
+}
 // ---------- input ----------
 D.addEventListener("keydown",function(e){
   var k=e.key.toLowerCase();
@@ -1246,8 +1488,8 @@ D.addEventListener("keydown",function(e){
     blip(god?880:220);
     if(god&&!godWas){godWas=true;addLine("zero","(god mode. show-off)");}
   }
-  if(k==="m"&&!e.repeat){zeroPower("macarena");blip(700);}
-  if(k==="n"&&!e.repeat&&AC){
+  if(k==="m"&&!e.repeat&&znmare<0.3){zeroPower("macarena");blip(700);}
+  if(k==="b"&&!e.repeat&&AC){
     muted=!muted;
     if(windGain)windGain.gain.value=muted?0:0.05;
     if(droneGain)droneGain.gain.value=muted?0:0.028;
@@ -1255,6 +1497,8 @@ D.addEventListener("keydown",function(e){
     if(bgm)bgm.muted=muted;
     blip(muted?300:700);
   }
+  if(k==="f"&&!e.repeat){toggleFlashlight();}
+  if(k==="n"&&!e.repeat){toggleNightmare();}
   if(k==="e"&&!e.repeat){
     if(chatOpen)closeChat();else openChat();
   }
@@ -1449,9 +1693,12 @@ function frame(now){
     if(zmac>0){/* dancing in place */}
     else if(zmode==="follow"||zmode==="goto"){
       var zdx=pos.x-zero.position.x,zdz=pos.z-zero.position.z,zd2=Math.hypot(zdx,zdz);
-      if(zd2<(zmode==="follow"?3:2.2)){zmode="idle";}
+      if(zd2<(zmode==="follow"?3:2.2)){
+        if(znmare>0.6&&zmode==="goto"&&strikeCd<=0){nightmareStrike(zdx,zdz,zd2);}
+        else if(!(znmare>0.6&&zmode==="goto")){zmode="idle";}
+      }
       else{
-        var zgs=Math.max(1.9,zwalkSpd*1.3);
+        var zgs=znmare>0.5?1.2:Math.max(1.9,zwalkSpd*1.3);
         zero.position.x+=zdx/zd2*zgs*dt;zero.position.z+=zdz/zd2*zgs*dt;
         if(zspin<=0&&zdance<=0&&zmac<=0)zero.rotation.y=Math.atan2(zdx,zdz);
       }
@@ -1481,7 +1728,7 @@ function frame(now){
       if(od>0.3){zero.position.x+=odx/od*1.7*dt;zero.position.z+=odz/od*1.7*dt;if(zspin<=0&&zdance<=0&&zmac<=0)zero.rotation.y=Math.atan2(odx,odz);}
     }
     zwhim-=dt;
-    if(zwhim<=0&&zmac<=0){
+    if(zwhim<=0&&zmac<=0&&znmare<0.3){
       zwhim=rand(16,42);
       var zdist=Math.hypot(zero.position.x-pos.x,zero.position.z-pos.z);
       zwalkSpd=Math.random()<0.4?0.95:1.5;
@@ -1514,6 +1761,16 @@ function frame(now){
     if(zbowT>0){zbowT-=dt;zero.rotation.x=Math.min(0.5,zero.rotation.x+dt*1.3);}
     else if(zflip>0){zero.rotation.x+=dt*4.2;zflip-=dt*4.2;}
     else{zero.rotation.x*=0.9;}
+    if(znmare>0.01){
+      var zln=znmare;
+      zero.rotation.x=zero.rotation.x*(1-zln)+1.18*zln;
+      if(zspin<=0&&zdance<=0&&zmac<=0)zero.rotation.z+=Math.sin(clockT*3.1)*0.05*zln;
+      starHead.position.y=4.4-zln*2.85;starHead.position.z=zln*3.0;
+      zname.position.y=5.6-zln*2.85;
+      ziris.position.z=zln*3.0;
+    }else{
+      starHead.position.y=4.4;starHead.position.z=0;zname.position.y=5.6;ziris.position.z=0;
+    }
     if(zstretchT>0){zstretchT-=dt;if(zstretchT<=0&&armPose==="up")armPose="idle";}
     if(zspin<=0&&zdance<=0&&zmac<=0&&zmode==="idle"&&zflyCur<1){
       var zdf=Math.hypot(zero.position.x-pos.x,zero.position.z-pos.z);
@@ -1530,7 +1787,7 @@ function frame(now){
     }
     zflyCur+=(zflyWant-zflyCur)*Math.min(1,dt*1.4);
     if(zjv!==0){zjv-=22*dt;zjy+=zjv*dt;if(zjy<=0){zjy=0;zjv=0;}}
-    zero.position.y=hgt(zero.position.x,zero.position.z)+zflyCur+Math.sin(clockT*1.6)*0.04+zjy+(zdance>0?Math.abs(Math.sin(clockT*7))*0.5:(zmac>0?Math.abs(Math.sin(clockT*4))*0.3:0))+legCur*0.95;
+    zero.position.y=hgt(zero.position.x,zero.position.z)+zflyCur+Math.sin(clockT*1.6)*0.04+zjy+(zdance>0?Math.abs(Math.sin(clockT*7))*0.5:(zmac>0?Math.abs(Math.sin(clockT*4))*0.3:0))+legCur*0.95-znmare*0.9;
     for(var gi2=zglows.length-1;gi2>=0;gi2--){
       var zg=zglows[gi2];zg.t-=dt;
       zg.l.position.set(zero.position.x,zero.position.y+3,zero.position.z);
@@ -1616,15 +1873,69 @@ function frame(now){
       if(fud.t<=0||(!fud.g&&zf3.m.position.y<fgy)){scene.remove(zf3.m);zfall.splice(zf2,1);}
     }
     znight+=(znightWant-znight)*Math.min(1,dt*0.5);
-    var zfc=dayFogC.clone().lerp(nightFogC,znight);
+    znmare+=(znmareWant-znmare)*Math.min(1,dt*0.9);
+    var dn=Math.max(znight,znmare);
+    var zfc=dayFogC.clone().lerp(nightFogC,dn);
+    if(znmare>0.01)zfc.lerp(NMBLACK,znmare*0.97);
     if(zfogTint)zfc.lerp(zfogTint,0.55);
+    if(snowCover>0.01&&znmare<0.3)zfc.lerp(SNOWFOG,snowCover*0.65);
     scene.fog.color.copy(zfc);
-    scene.fog.far=900+(280-900)*znight;
-    hemiL.intensity=1.0*(1-znight*0.78);
-    sun.intensity=0.8*(1-znight*0.9);
-    dome.material.color.setScalar(1-znight*0.82);
-    rainbowGroup.visible=znight<0.55;
-    sunSprite.material.opacity=1-znight*0.85;
+    scene.fog.far=900+(280-900)*dn;
+    if(snowCover>0.01&&znmare<0.3)scene.fog.far=Math.min(scene.fog.far,900-520*snowCover);
+    if(znmare>0.01){scene.fog.near=3;scene.fog.far=Math.min(scene.fog.far,30);}
+    else{scene.fog.near=120;}
+    hemiL.intensity=1.0*(1-dn*0.78);
+    sun.intensity=0.8*(1-dn*0.9);
+    dome.material.color.setScalar(1-dn*0.82);
+    if(znmare>0.01)dome.material.color.multiplyScalar(1-znmare*0.985);
+    rainbowGroup.visible=dn<0.55;
+    sunSprite.material.opacity=1-dn*0.85;
+    if(znmare>0.01){instQm.material.color.setScalar(1-znmare*0.92);}
+    else{instQm.material.color.setScalar(1);}
+    if(strikeCd>0)strikeCd-=dt;
+    jawOpen+=(((znmare>0.5&&jawSnap<=0)?1:0)-jawOpen)*Math.min(1,dt*(jawSnap>0?10:2.2));
+    if(jawSnap>0)jawSnap-=dt;
+    var jsc=Math.max(0.001,jawOpen);
+    jawU.scale.set(1.7*jsc+0.001,0.8*jsc+0.001,1);
+    jawL.scale.set(1.7*jsc+0.001,0.8*jsc+0.001,1);
+    jawU.position.set(0,starHead.position.y-0.18+0.42*jawOpen,starHead.position.z+0.3);
+    jawL.position.set(0,starHead.position.y-0.18-0.42*jawOpen,starHead.position.z+0.3);
+    jawInner.scale.set(1.5*jsc+0.001,1.1*jsc+0.001,1);
+    jawInner.position.set(0,starHead.position.y-0.18,starHead.position.z+0.25);
+    zname.material.opacity=Math.max(0,1-znmare*1.4);
+    nmEyeL.position.set(0,starHead.position.y,starHead.position.z+0.5);
+    nmEyeL.intensity=znmare*0.65;
+    var nmOn=znmare>0.5;
+    if(nmOn!==nmSwapped){nmSwapped=nmOn;starHead.material.map=nmOn?headTexNm:headTexDay;ziris.material.map=nmOn?eyeTexNm:eyeTexDay;}
+    if(znmare>0.5&&jawOpen>0.45&&Math.random()<dt*9)bloodDrip(false);
+    for(var bi2=bloods.length-1;bi2>=0;bi2--){
+      var bm2=bloods[bi2],bud=bm2.userData;
+      bud.vy-=4.5*dt;bm2.position.x+=bud.vx*dt;bm2.position.y+=bud.vy*dt;bm2.position.z+=bud.vz*dt;
+      if(bm2.position.y<=hgt(bm2.position.x,bm2.position.z)+0.05){bloodSplat(bm2.position.x,bm2.position.z);scene.remove(bm2);bloods.splice(bi2,1);}
+    }
+    for(var si2=splats.length-1;si2>=0;si2--){
+      splats[si2].material.opacity-=dt/30;
+      if(splats[si2].material.opacity<=0){scene.remove(splats[si2]);splats.splice(si2,1);}
+    }
+    snowNext-=dt;
+    if(snowNext<=0){snowNext=rand(260,430);if(znight<0.5&&znmare<0.3&&snowT<=0)snowT=rand(30,55);}
+    if(snowT>0){snowT-=dt;snowAcc+=dt;while(snowAcc>0.06){snowAcc-=0.06;snowFlake();}}
+    snowCover+=((snowT>0?1:0)-snowCover)*Math.min(1,dt*0.22);
+    var sOn=snowCover>0.5;
+    if(sOn!==snowOn){snowOn=sOn;terrain.material.map=sOn?snowTex0:grassTex0;terrain.material.needsUpdate=true;}
+    if(snowCover>0.35){
+      var pmdx=pos.x-stepLast.x,pmdz=pos.z-stepLast.z,pmd=Math.hypot(pmdx,pmdz);
+      if(pmd>0.85){stampStep(pos.x,pos.z,pmdx,pmdz);stepLast.x=pos.x;stepLast.z=pos.z;}
+      var zmv=(zmode==="wander"||zmode==="follow"||zmode==="goto")&&zmac<=0;
+      if(zmv){
+        var zmdx=zero.position.x-stepLastZ.x,zmdz=zero.position.z-stepLastZ.z,zmd=Math.hypot(zmdx,zmdz);
+        if(zmd>0.8){stampStep(zero.position.x,zero.position.z,zmdx,zmdz);stepLastZ.x=zero.position.x;stepLastZ.z=zero.position.z;}
+      }
+    }else{stepLast.x=pos.x;stepLast.z=pos.z;stepLastZ.x=zero.position.x;stepLastZ.z=zero.position.z;}
+    for(var sti=steps.length-1;sti>=0;sti--){
+      steps[sti].material.opacity-=dt/30;
+      if(steps[sti].material.opacity<=0){scene.remove(steps[sti]);steps.splice(sti,1);}
+    }
     if(zstorm>0){zstorm-=dt;if(Math.random()<dt*0.25){shake=Math.max(shake,0.4);rumble();}}
     starHead.userData.blink-=dt;
     if(starHead.userData.blink<=0){starHead.userData.blinkT=0.2;starHead.userData.blink=rand(2,6);}
@@ -1642,7 +1953,7 @@ function frame(now){
     var ez=0.18;
     eyeC.x+=(eyeT.x-eyeC.x)*ez;eyeC.y+=(eyeT.y-eyeC.y)*ez;
     ziris.position.x=eyeC.x*(2.8/256);
-    ziris.position.y=4.4+eyeC.y*(2.8/256);
+    ziris.position.y=starHead.position.y+eyeC.y*(2.8/256);
     for(var hi3=0;hi3<haze.length;hi3++){
       var hh=haze[hi3];
       hh.position.x+=hh.userData.vx*dt;hh.position.z+=hh.userData.vz*dt;
