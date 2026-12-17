@@ -614,7 +614,6 @@ function zeroReply(t){
 function openChat(){
   chatOpen=true;
   chatWrap.style.display="flex";
-  D.exitPointerLock();
   setTimeout(function(){chatIn.focus();},50);
 }
 function closeChat(){
@@ -976,10 +975,9 @@ function frame(now){
     // eye wanders, locks on when you're close
     if(clockT>eyeNext){
       eyeNext=clockT+rand(1.2,3.2);
-      if(zd<9){eyeT.x=0;eyeT.y=0;}
-      else{eyeT.x=rand(-9,9);eyeT.y=rand(-7,7);}
+      eyeT.x=rand(-1.4,1.4);eyeT.y=rand(-0.9,0.9);
     }
-    var ez=zd<9?0.25:0.08;
+    var ez=0.18;
     eyeC.x+=(eyeT.x-eyeC.x)*ez;eyeC.y+=(eyeT.y-eyeC.y)*ez;
     ziris.position.x=eyeC.x*(2.8/256);
     ziris.position.y=4.4+eyeC.y*(2.8/256);
