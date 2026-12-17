@@ -185,15 +185,9 @@ function starHeadTexture(){
     x.closePath();x.fill();
     x.restore();
   }
-  var dg=x.createRadialGradient(-10,-12,6,0,0,52);
-  dg.addColorStop(0,"#fff9d8");
-  dg.addColorStop(0.45,"#ffe98a");
-  dg.addColorStop(0.8,"#ffcf4a");
-  dg.addColorStop(1,"#f2a71f");
-  x.fillStyle=dg;x.beginPath();x.arc(0,0,50,0,6.28);x.fill();
-  x.strokeStyle="rgba(214,138,20,0.8)";x.lineWidth=3;x.beginPath();x.arc(0,0,49,0,6.28);x.stroke();
-  lemonPath(x,0,2,34,23,-0.16);
-  var eg=x.createRadialGradient(-7,-9,3,0,0,34);
+  x.fillStyle="#050505";x.beginPath();x.arc(0,0,52,0,6.28);x.fill();
+  lemonPath(x,0,2,38,26,-0.16);
+  var eg=x.createRadialGradient(-7,-9,3,0,0,38);
   eg.addColorStop(0,"#ffffff");eg.addColorStop(0.75,"#e8e2d2");eg.addColorStop(1,"#b9b2a2");
   x.fillStyle=eg;x.fill();
   x.strokeStyle="rgba(15,15,15,0.85)";x.lineWidth=2.5;x.stroke();
@@ -201,13 +195,11 @@ function starHeadTexture(){
 }
 function eyeFrontTexture(){
   var c=cnv(256,256),x=c.getContext("2d");
-  lemonPath(x,128,130,26,17,-0.16);
-  var ig=x.createRadialGradient(133,133,2,128,128,26);
+  var ig=x.createRadialGradient(133,133,2,128,128,22);
   ig.addColorStop(0,"#7fb2d8");ig.addColorStop(0.7,"#2b5d8f");ig.addColorStop(1,"#12263c");
-  x.fillStyle=ig;x.fill();
-  lemonPath(x,128,130,13,8.5,-0.16);
-  x.fillStyle="#050505";x.fill();
-  x.fillStyle="rgba(255,255,255,0.9)";x.beginPath();x.arc(119,121,3.5,0,6.28);x.fill();
+  x.fillStyle=ig;x.beginPath();x.arc(128,130,22,0,6.28);x.fill();
+  x.fillStyle="#050505";x.beginPath();x.arc(128,130,11,0,6.28);x.fill();
+  x.fillStyle="rgba(255,255,255,0.9)";x.beginPath();x.arc(119,122,4,0,6.28);x.fill();
   return tex(c);
 }
 function nameTexture(txt){
