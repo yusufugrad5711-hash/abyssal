@@ -2,7 +2,7 @@
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#9fd4ff;font-family:system-ui,sans-serif}
 canvas{display:block}
-#hud{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#16324a;background:rgba(255,255,255,.28);backdrop-filter:blur(3px);cursor:pointer;z-index:5;text-align:center}
+#hud{position:fixed;inset:0;display:flex;pointer-events:none;align-items:center;justify-content:center;flex-direction:column;color:#16324a;background:rgba(255,255,255,.28);backdrop-filter:blur(3px);cursor:pointer;z-index:5;text-align:center}
 #hud h1{font-size:36px;margin:0 0 10px;letter-spacing:2px}
 #hud p{margin:3px 0;font-size:15px;color:#274a63}
 </style></head><body>
@@ -203,6 +203,7 @@ addEventListener('mousemove',e=>{
 });
 const hud=document.getElementById('hud');
 renderer.domElement.addEventListener('click',()=>{
+ hud.style.display='none';
  if(document.pointerLockElement!==renderer.domElement){renderer.domElement.requestPointerLock();return;}
  kick();
 });
