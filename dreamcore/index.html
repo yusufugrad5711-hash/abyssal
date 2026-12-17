@@ -1410,13 +1410,13 @@ function snowFlake(){
 var torch=null,torchOn=false;
 function toggleFlashlight(){
   if(!torch){
-    torch=new THREE.SpotLight(0xfff3d0,0,60,0.52,0.55,1.1);
+    torch=new THREE.SpotLight(0xfff3d0,0,95,0.8,0.45,1.0);
     var tt=new THREE.Object3D();tt.position.set(0,0,-1);
     camera.add(tt);torch.target=tt;torch.position.set(0.3,-0.2,0.1);
     camera.add(torch);scene.add(camera);
   }
   torchOn=!torchOn;
-  torch.intensity=torchOn?2.6:0;
+  torch.intensity=torchOn?7:0;
   blip(torchOn?840:320);
 }
 var nmAudio=null,nmShriekT=null;
@@ -1975,10 +1975,10 @@ function frame(now){
     scene.fog.color.copy(zfc);
     scene.fog.far=900+(280-900)*dn;
     if(snowCover>0.01&&znmare<0.3)scene.fog.far=Math.min(scene.fog.far,900-520*snowCover);
-    if(znmare>0.01){scene.fog.near=3;scene.fog.far=Math.min(scene.fog.far,30);}
+    if(znmare>0.01){scene.fog.near=2;scene.fog.far=Math.min(scene.fog.far,14);}
     else{scene.fog.near=120;}
-    hemiL.intensity=1.0*(1-dn*0.78);
-    sun.intensity=0.8*(1-dn*0.9);
+    hemiL.intensity=1.0*(1-dn*0.78)*(1-znmare*0.93);
+    sun.intensity=0.8*(1-dn*0.9)*(1-znmare*0.97);
     dome.material.color.setScalar(1-dn*0.82);
     if(znmare>0.01)dome.material.color.multiplyScalar(1-znmare*0.985);
     rainbowGroup.visible=dn<0.55;
