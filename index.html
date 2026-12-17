@@ -58,7 +58,7 @@ dive past 300 m and something enormous wakes up
 <div id="cross"></div>
 <div id="msg"></div>
 <div id="badges"></div>
-<div id="hint">WASD swim &middot; S boost &middot; Space up &middot; Shift down &middot; E eat &middot; C sit &middot; F light &middot; G god &middot; L warp &middot; 6 leviathan form &middot; 7 leg grab &middot; 8 sea bunny &middot; 9 josefina &middot; 0 cutscene &middot; 3 joe rod</div>
+<div id="hint">WASD swim &middot; S boost &middot; Space up &middot; Shift down &middot; E eat &middot; C sit &middot; F light &middot; G god &middot; L warp &middot; 6 leviathan form &middot; 7 leg grab &middot; 8 sea bunny &middot; 9 josefina &middot; 0 cutscene &middot; 3 joe rod &middot; P the sad one &middot; Q your nudi</div>
 <div id="redflash"></div><div id="venomfx"></div>
 <div id="flash"></div>
 </div>
@@ -688,7 +688,7 @@ function makeNudiGuy(){
 }
 makeNudiGuy();
 var JOE=null,JOEV=null,POOPS=[],WBURSTS=[];
-var CUT={on:false,t:0,ph:0,pt:0,meet:null,ang:0,shake:0,rod:null,wasSB:false,joe0:null,jf0:null,lastPh:-1};
+var CUT={on:false,t:0,ph:0,pt:0,meet:null,ang:0,shake:0,rod:null,wasSB:false,joe0:null,jf0:null,lastPh:-1,sad:false,lev0:null};
 var JF=null;
 function makeJoe(){
  var g=new THREE.Group();
@@ -731,7 +731,7 @@ function makeJoe(){
   g.add(sl);
  }
  g.scale.set(1.15,1.15,1.15);
- JOE={g:g,phase:rnd(0,6.28),flipT:0,flipD:3.4,dot:dot,pl:pl};
+ JOE={g:g,phase:rnd(0,6.28),flipT:0,flipD:3.4,dot:dot,dot2:dot2,dot3:dot3,pl:pl,normal:false};
  camera.getWorldDirection(JOEV||(JOEV=new THREE.Vector3()));JOEV.y=0;JOEV.normalize();
  g.position.copy(P.pos).addScaledVector(JOEV,5);
  g.position.y=Math.max(P.pos.y-.6,heightAt(g.position.x,g.position.z)+.7);
@@ -1002,6 +1002,7 @@ function resetLev(){
 }
 var levWant=new THREE.Vector3();
 function updateLev(dt,t){
+ if(CUT.on&&CUT.sad)return;
  if(FROZEN)return;
  var head=LEV.segs[0];
  var depth=Math.max(0,-P.pos.y);
@@ -1414,10 +1415,19 @@ addEventListener('keydown',function(e){
  }
  if(e.code==='Digit3'||e.code==='Numpad3'){
   if(CUT.on)return;
+  if(JOE.normal){msg("the rod is gone. it went back in. he is just joe now",3);return;}
   if(!JOE){msg('joe is not even out. press 5 first',2.5);return;}
   if(JOE.rodPhase===undefined)JOE.rodPhase=0;
   if(JOE.rodPhase===0){JOE.rodPhase=1;JOE.rodA=0;JOE.rodT=6;JOE.moaned=false;msg('joes rod slips out. he acts natural',3.5);sfx.god();sfx.squelch();}
   else if(JOE.rodPhase<3){JOE.rodPhase=3;JOE.rodA=0;msg('the rod retreats',2);}
+ }
+ if(e.code==='KeyQ'){
+  if(MYN){scene.remove(MYN.g);MYN=null;msg('your nudibranch dips out',3);}
+  else{makeMyNudi();msg("YOUR NUDIBRANCH HAS ARRIVED. joe's build, no pink dot, rod out",3.5);sfx.god();}
+ }
+ if(e.code==='KeyP'){
+  if(CUT.on)msg('one scene at a time',2.5);
+  else startCut(true);
  }
  if(e.code==='KeyL'){
   var lh2=LEV.segs[0].position,la2=rnd(0,6.28);
@@ -1909,6 +1919,7 @@ function updateCreatures(dt,t,dtReal,tReal){
    if(po.t<=0){scene.remove(po.m);POOPS.splice(pi,1);}}for(var wi=WBURSTS.length-1;wi>=0;wi--){var wb2=WBURSTS[wi];wb2.t-=dtReal;wb2.v.y-=9*dtReal;wb2.m.position.addScaledVector(wb2.v,dtReal);var wsc=Math.max(.01,wb2.t/1.15);wb2.m.scale.setScalar(wsc);wb2.m.material.opacity=wsc*.95;if(wb2.t<=0){scene.remove(wb2.m);WBURSTS.splice(wi,1);}}
  if(!CUT.on)updateJosefina(dt,tReal,t);
  }
+ if(MYN&&!CUT.on)updateMyNudi(dtw,tReal,t);
  for(i=0;i<sea.crabs.length;i++){
   var cr=sea.crabs[i];
   cr.t-=dt;
@@ -2023,6 +2034,69 @@ function makeRodGrp(){var rg=new THREE.Group();
  var rb2=new THREE.Mesh(new THREE.SphereGeometry(.098,8,6),new THREE.MeshLambertMaterial({color:0xf7c8e3,emissive:0xf7c8e3,emissiveIntensity:.25}));rb2.scale.set(1,.6,1);rb2.position.y=-.52;rg.add(rb2);
  var rr2=new THREE.Mesh(new THREE.TorusGeometry(.058,.011,6,14),new THREE.MeshLambertMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:.25}));rr2.rotation.x=Math.PI/2;rr2.position.y=.08;rg.add(rr2);
  return rg;}
+function makeMyNudi(){
+ var g=new THREE.Group();
+ var furM=new THREE.MeshLambertMaterial({color:0xf5efe8,emissive:0xf5efe8,emissiveIntensity:.06});
+ var darkM=new THREE.MeshLambertMaterial({color:0x232028});
+ var i;
+ var skirt=new THREE.Mesh(new THREE.SphereGeometry(.5,18,12),furM);skirt.scale.set(1.98,.4,1.02);skirt.position.y=.12;g.add(skirt);
+ var body=new THREE.Mesh(new THREE.SphereGeometry(.5,18,12),furM);body.scale.set(1.9,.68,.95);body.position.y=.2;g.add(body);
+ for(i=0;i<28;i++){
+  var fx2=-.69+(i%7)*.23,fz2=Math.floor(i/7)*.17-.26+(i%2?.04:0);
+  var rr=(fx2/.95)*(fx2/.95)+(fz2/.475)*(fz2/.475);if(rr>.92){var cf=Math.sqrt(.92/rr);fx2*=cf;fz2*=cf;rr=.92;}
+  var pp=new THREE.Mesh(new THREE.ConeGeometry(.045,.16,4),furM);
+  pp.position.set(fx2,.2+.34*Math.sqrt(1-rr)-.03,fz2);pp.rotation.x=rnd(-.3,.3);pp.rotation.z=rnd(-.3,.3);g.add(pp);
+ }
+ for(i=0;i<6;i++){
+  var bs=new THREE.Mesh(new THREE.SphereGeometry(.034+(i%3)*.013,5,4),darkM);
+  bs.scale.set(1,.5,.7);var sx=-.55+i*.24,sz=(i%2?.27:-.27)*(i%3?1:.72),sr=(sx/.95)*(sx/.95)+(sz/.475)*(sz/.475);if(sr>.88){var sc=Math.sqrt(.88/sr);sx*=sc;sz*=sc;sr=.88;}
+  bs.position.set(sx,.2+.34*Math.sqrt(1-sr)+.015,sz);g.add(bs);
+ }
+ for(i=0;i<2;i++){
+  var rp=new THREE.Mesh(new THREE.ConeGeometry(.07,.3,5),darkM);rp.position.set(.95,.55,i?.12:-.12);rp.rotation.z=-.55;g.add(rp);
+  var ey=new THREE.Mesh(new THREE.SphereGeometry(.03,5,4),darkM);ey.position.set(.8,.3,i?.15:-.15);g.add(ey);
+ }
+ var pl=new THREE.Group();pl.position.set(-.8,.34,0);g.add(pl);
+ for(i=0;i<10;i++){
+  var ga=i/10*6.283;
+  var gp=new THREE.Mesh(new THREE.ConeGeometry(.045,.2+.09*Math.abs(Math.sin(ga*2)),4),furM);
+  gp.position.set(Math.cos(ga)*.1,Math.abs(Math.sin(ga))*.04,Math.sin(ga)*.1);
+  gp.rotation.z=Math.cos(ga)*.75;gp.rotation.x=-Math.sin(ga)*.75;
+  pl.add(gp);
+ }
+ for(i=0;i<3;i++){
+  var sl=new THREE.Mesh(new THREE.BoxGeometry(.02,.11,.035),darkM);
+  sl.position.set(-.32-i*.17,.17,(i%2?1:-1)*.43);sl.rotation.x=(i%2?1:-1)*.15;sl.rotation.z=.5;
+  g.add(sl);
+ }
+ var rod=makeRodGrp();rod.position.set(.3,-.1,0);rod.rotation.z=.5;rod.scale.y=.8;g.add(rod);
+ g.scale.set(1.15,1.15,1.15);
+ MYN={g:g,phase:rnd(0,6.28),rod:rod};
+ camera.getWorldDirection(MYNV||(MYNV=new THREE.Vector3()));MYNV.y=0;MYNV.normalize();
+ g.position.copy(P.pos).addScaledVector(MYNV,5);
+ g.position.y=Math.max(P.pos.y-.6,heightAt(g.position.x,g.position.z)+.7);
+ scene.add(g);
+}
+var MYN=null,MYNV=null;
+function updateMyNudi(dt,tReal,t){
+ if(!MYN)return;
+ var ms=P.vel.length(),mtx,mtz;
+ if(ms>.5){(MYNV||(MYNV=new THREE.Vector3())).set(P.vel.x,0,P.vel.z).normalize();mtx=P.pos.x-MYNV.x*4.6;mtz=P.pos.z-MYNV.z*4.6;}
+ else{var mdx=MYN.g.position.x-P.pos.x,mdz=MYN.g.position.z-P.pos.z,mdd=Math.sqrt(mdx*mdx+mdz*mdz)||1;if(mdd>7){mtx=P.pos.x+mdx/mdd*3;mtz=P.pos.z+mdz/mdd*3;}else{mtx=MYN.g.position.x;mtz=MYN.g.position.z;}}
+ var my=P.pos.y-.9+Math.sin(t*1.8+MYN.phase)*.35;
+ var mh=heightAt(mtx,mtz);if(my<mh+.7)my=mh+.7;
+ MYN.g.position.x+=(mtx-MYN.g.position.x)*Math.min(1,dt*2);
+ MYN.g.position.y+=(my-MYN.g.position.y)*Math.min(1,dt*2);
+ MYN.g.position.z+=(mtz-MYN.g.position.z)*Math.min(1,dt*2);
+ if(MYN.g.position.distanceTo(P.pos)>140){MYN.g.position.copy(P.pos);MYN.g.position.x+=rnd(-6,6);MYN.g.position.z+=rnd(-6,6);MYN.g.position.y+=2;}
+ var ma=Math.atan2(-(P.pos.z-MYN.g.position.z),P.pos.x-MYN.g.position.x);
+ MYN.g.rotation.y+=(ma-MYN.g.rotation.y)*Math.min(1,dt*4);
+ MYN.g.rotation.z=Math.sin(t*4.5+MYN.phase)*.2-.08;MYN.g.rotation.x=Math.sin(t*3.4+MYN.phase)*.1;
+ if(MYN.rod){MYN.rod.rotation.x=Math.sin(t*6)*.16;MYN.rod.scale.y=.8+Math.sin(t*9)*.06;
+  if(JF){var mjx=MYN.g.position.x-JF.g.position.x,mjz=MYN.g.position.z-JF.g.position.z,mjd2=mjx*mjx+mjz*mjz;
+   if(mjd2<16){MYN.reactT=(MYN.reactT||0)-tReal;if(MYN.reactT<=0){MYN.reactT=20;MYN.wagA=1.4;msg('your nudibranch goes stiff. it noticed josefina',3);}}}
+  if(MYN.wagA>0){MYN.wagA-=tReal;MYN.rod.rotation.x=Math.sin(t*18)*.5*Math.min(1,MYN.wagA);MYN.rod.scale.y=.85+Math.sin(t*16)*.18;}}
+}
 var PANTFLY=[];
 function detachFly(obj,v,sp){var wp=new THREE.Vector3(),wq=new THREE.Quaternion(),ws=new THREE.Vector3();obj.updateWorldMatrix(true,false);obj.matrixWorld.decompose(wp,wq,ws);scene.add(obj);obj.position.copy(wp);obj.quaternion.copy(wq);obj.scale.copy(ws);PANTFLY.push({m:obj,v:v,sp:sp,t:0});}
 function updatePantFly(dt){for(var i=PANTFLY.length-1;i>=0;i--){var pf=PANTFLY[i];pf.t+=dt;pf.v.y-=2.2*dt;pf.m.position.addScaledVector(pf.v,dt);pf.m.rotation.x+=pf.sp.x*dt;pf.m.rotation.y+=pf.sp.y*dt;pf.m.rotation.z+=pf.sp.z*dt;if(pf.t>1.6)pf.m.traverse(function(c){if(c.material){c.material.transparent=true;c.material.opacity=Math.max(0,1-(pf.t-1.6)/1.2);}});if(pf.t>2.9){scene.remove(pf.m);PANTFLY.splice(i,1);}}}
@@ -2046,16 +2120,30 @@ function updateJoeRod(dt,t){
 }
 var CUTMSG=['','they find a quiet spot on the reef','joe does a little dance. she pretends not to notice','josefina flips over. joe AND everyone else notices the panties','the panties have seen enough. they fly off','he climbs aboard','THE ROD HAS BEEN RELEASED','the reef will never be the same','josefina lets out THE moan','joe hops off. dazed. proud','she flips back over, pant-less and unbothered','and they part ways. what a night'];
 var CUTDUR=[4.5,4,5,4,5,4.5,4.5,8.5,5.5,4.5,4.5,5];
+var CUTSADMSG=['','they find a quiet spot on the reef. the leviathan drifts closer','joe steps aside to watch. she pretends not to notice him noticing','josefina flips over. the leviathan AND everyone else notices the panties','the panties have seen enough. they fly off','she waits. the water goes still','THE ROD HAS BEEN RELEASED. the leviathan leans in','the reef will never be the same','josefina lets out THE moan','the rod pulses. slowly. it is going back in him','the pink dot fades. joe is just a normal nudibranch now. my best pal',''];
+function parkLevSad(){
+ var mm=CUT.meet,hx=mm.x-12,hy=Math.min(mm.y+5,-4),hz=mm.z-9;
+ var head=LEV.segs[0];head.position.set(hx,hy,hz);
+ var dx=mm.x-hx,dz=mm.z-hz,dl=Math.sqrt(dx*dx+dz*dz)||1;dx/=dl;dz/=dl;
+ var i;for(i=1;i<LEV.segs.length;i++){
+  var sw=Math.sin(i*.5)*2.2;
+  LEV.segs[i].position.set(hx-dx*i*13.5-dz*sw,hy-Math.min(2.5,i*.4),hz-dz*i*13.5+dx*sw);
+ }
+ head.lookAt(mm.x,hy,mm.z);
+ for(i=1;i<LEV.segs.length;i++)LEV.segs[i].lookAt(LEV.segs[i-1].position);
+}
 function cutMeet(){var mm=new THREE.Vector3((JOE.g.position.x+JF.g.position.x)/2,Math.max(JOE.g.position.y,JF.g.position.y),(JOE.g.position.z+JF.g.position.z)/2);if(mm.y>-3)mm.y=-3;return mm;}
-function startCut(){
+function startCut(sad){
  if(CUT.on)return;
- if(!JOE||!JF){msg('you need joe out AND josefina out for the moment',3);return;}
+ if(sad){if(!JOE)makeJoe();if(!JF)makeJosefina();}
+ else if(!JOE||!JF){msg('you need joe out AND josefina out for the moment',3);return;}
  if(JF.gagSeq>=0){msg('one moment at a time',2.5);return;}
  if(JOE.rodPhase&&JOE.rodPhase>0){if(JOE.rod){scene.remove(JOE.rod);JOE.rod=null;}JOE.rodPhase=0;}
- CUT.on=true;CUT.t=0;CUT.ph=0;CUT.pt=0;CUT.lastPh=-1;CUT.shake=0;CUT.ang=rnd(0,6.28);
+ CUT.on=true;CUT.t=0;CUT.ph=0;CUT.pt=0;CUT.lastPh=-1;CUT.shake=0;CUT.ang=rnd(0,6.28);CUT.sad=!!sad;CUT.sqT=0;
  CUT.meet=cutMeet();CUT.joe0=JOE.g.position.clone();CUT.jf0=JF.g.position.clone();
  CUT.wasSB=SBY;if(SBY){SBY=false;if(SBD)SBD.g.visible=false;}
  document.getElementById('cbT').classList.add('on');document.getElementById('cbB').classList.add('on');
+ if(CUT.sad){CUT.lev0=LEV.state;LEV.state='idle';LEV.grab=false;parkLevSad();sfx.god();msg('...somewhere quiet... and something enormous is watching...',5);return;}
  sfx.god();msg('...somewhere quiet on the reef...',4);
 }
 function endCut(skipped){
@@ -2065,20 +2153,30 @@ function endCut(skipped){
  if(JF){JF.gagT=24;if(JF.gagSeq>=0){JF.gagSeq=-1;JF.gagA=0;}JF.g.rotation.z=0;JF.g.scale.y=1.05;if(JF.pl)JF.pl.rotation.set(0,0,0);}
  if(JOE&&JOE.g){JOE.g.rotation.x=0;JOE.g.scale.y=1.15;if(JOE.pl)JOE.pl.rotation.set(0,0,0);}
  if(CUT.wasSB){SBY=true;if(SBD)SBD.g.visible=true;}
+ if(CUT.sad){
+  if(JOE&&JOE.dot){JOE.dot.visible=false;JOE.dot2.visible=false;JOE.dot3.visible=false;}
+  if(JOE){JOE.normal=true;if(JOE.rod){scene.remove(JOE.rod);JOE.rod=null;}JOE.rodPhase=0;}
+  LEV.state=(CUT.lev0==='chase')?'chase':'idle';
+ }
+ CUT.sad=false;
  if(skipped)msg('cutscene skipped. very mature',3);
 }
 function updateCut(dt,t){
  if(!JOE||!JF){endCut(false);return;}
  CUT.t+=dt;CUT.pt+=dt;
  var tot=0,i;for(i=0;i<CUTDUR.length;i++)tot+=CUTDUR[i];
+ if(CUT.sad)tot-=CUTDUR[11];
  if(CUT.t>=tot){endCut(false);return;}
  while(CUT.pt>=CUTDUR[CUT.ph]&&CUT.ph<CUTDUR.length-1){CUT.pt-=CUTDUR[CUT.ph];CUT.ph++;}
- if(CUT.ph!==CUT.lastPh){CUT.lastPh=CUT.ph;if(CUTMSG[CUT.ph])msg(CUTMSG[CUT.ph],4);
+ if(CUT.ph!==CUT.lastPh){CUT.lastPh=CUT.ph;var cm2=CUT.sad?CUTSADMSG:CUTMSG;if(cm2[CUT.ph])msg(cm2[CUT.ph],4);
   if(CUT.ph===4&&JF.pant){var pfv=new THREE.Vector3(rnd(-2.5,2.5),3.6+rnd(0,1.2),rnd(-2.5,2.5));detachFly(JF.pant,pfv,new THREE.Vector3(rnd(-7,7),rnd(-7,7),rnd(-7,7)));detachFly(JF.bow,pfv.clone().multiplyScalar(1.3),new THREE.Vector3(rnd(-9,9),rnd(-9,9),rnd(-9,9)));JF.pant=null;JF.bow=null;sfx.squelch();sfx.bubbles(3);}
   if(CUT.ph===6){sfx.god();CUT.rod=makeRodGrp();scene.add(CUT.rod);}
   if(CUT.ph===7){sfx.squelch();sfx.bubbles(5);moanSfx();CUT.shake=1;var tp=CUT.rod.position.clone();tp.y-=.55;for(i=0;i<14;i++){var wm=new THREE.Mesh(new THREE.SphereGeometry(rnd(.05,.11),6,5),new THREE.MeshBasicMaterial({color:0xf4fbff,transparent:true,opacity:.95}));wm.position.copy(tp);scene.add(wm);WBURSTS.push({m:wm,v:new THREE.Vector3(rnd(-3,3),rnd(.5,3),rnd(-3,3)),t:1.15});}}
   if(CUT.ph===8){sfx.squelch();moanSfx();pinkBurst(JF.g.position,16);CUT.shake=.7;}
-  if(CUT.ph===9&&CUT.rod){scene.remove(CUT.rod);CUT.rod=null;}
+  if(CUT.ph===9&&!CUT.sad&&CUT.rod){scene.remove(CUT.rod);CUT.rod=null;}
+  if(CUT.sad&&CUT.ph===9)sfx.squelch();
+  if(CUT.sad&&CUT.ph===10){if(CUT.rod){scene.remove(CUT.rod);CUT.rod=null;}
+   if(AC){var sT=AC.currentTime,sadN=[[196,0,1],[146.83,.55,1.6]];for(var sn=0;sn<2;sn++){var so=AC.createOscillator();so.type='sine';so.frequency.value=sadN[sn][0];var sg2=AC.createGain();sg2.gain.setValueAtTime(0,sT+sadN[sn][1]);sg2.gain.linearRampToValueAtTime(.11,sT+sadN[sn][1]+.2);sg2.gain.linearRampToValueAtTime(0,sT+sadN[sn][1]+sadN[sn][2]);so.connect(sg2);sg2.connect(master);so.start(sT+sadN[sn][1]);so.stop(sT+sadN[sn][1]+sadN[sn][2]+.05);}}}
  }
  var p=CUT.ph,pt=CUT.pt,du=CUTDUR[p],k=Math.min(1,pt/du),e=k*k*(3-2*k);
  var m=CUT.meet,jx=m.x-1.25,jfx=m.x+1.25,jy=m.y,jz=m.z;
@@ -2120,6 +2218,22 @@ function updateCut(dt,t){
   JF.g.position.set(jfx-e*1.4,jy,jz);
   JOE.g.rotation.y+=dt*6;JF.g.rotation.y-=dt*6;
  }
+ if(CUT.sad){
+  var wx=m.x-4.2,wz=m.z+2.8;
+  if(p<=8){JOE.g.position.set(wx,jy+.12+Math.sin(CUT.t*2.2)*.08,wz);}
+  else if(p===9){
+   JOE.g.position.set(wx,jy+.12+Math.sin(CUT.t*2.2)*.08,wz);
+   if(CUT.rod){var rp=Math.min(1,pt/du),pls=1+.22*Math.sin(pt*10);
+    CUT.rod.scale.y=Math.max(.02,.8*(1-e)*pls);
+    CUT.rod.position.set(jfx+.208+((wx+.28)-(jfx+.208))*e,jy+.116+((jy-.05)-(jy+.116))*e,jz);
+    CUT.rod.rotation.z=.5;CUT.rod.rotation.x=Math.sin(pt*12)*.2;}
+  }else{
+   var dk=Math.max(0,1-pt/du);
+   JOE.g.position.set(wx,jy+.12-Math.sin(Math.min(1,pt/du)*3.14)*.07,wz);
+   JOE.g.rotation.x=.14*Math.sin(Math.min(1,pt/du)*3.14);
+   if(JOE.dot){JOE.dot.scale.set(dk,dk,dk);JOE.dot2.scale.set(dk,dk,dk);JOE.dot3.scale.set(dk,dk,dk);}
+  }
+ }
  if(JOE.pl)JOE.pl.rotation.x=Math.sin(t*5)*.15;
  if(JF.pl)JF.pl.rotation.x=Math.sin(t*5+1.3)*.15;
  JOE.g.scale.y=1.15+Math.sin(t*3.1)*.02;JF.g.scale.y=1.05+Math.sin(t*3.1+1.3)*.02;
@@ -2137,8 +2251,8 @@ function updateCut(dt,t){
  else if(p===5){R=5;h=1.2;lg=m;}
  else if(p===6||p===7){R=4.3;h=.8;lg=(CUT.rod?CUT.rod.position:JOE.g.position);}
  else if(p===8){R=3.8;h=.6;lg=(CUT.rod?CUT.rod.position:JF.g.position);}
- else if(p===9){R=5.5;h=2;lg=m;}
- else if(p===10){R=5;h=1;lg=JF.g.position;}
+ else if(p===9){R=CUT.sad?4.2:5.5;h=2;lg=CUT.sad?(CUT.rod?CUT.rod.position:JOE.g.position):m;}
+ else if(p===10){R=4.6;h=1;lg=CUT.sad?JOE.g.position:JF.g.position;}
  else{R=6+7*e;h=2.5+1.5*e;lg=m;}
  CUT.ang+=dt*.5;
  var cc=new THREE.Vector3(m.x+Math.cos(CUT.ang)*R,m.y+h,m.z+Math.sin(CUT.ang)*R);
