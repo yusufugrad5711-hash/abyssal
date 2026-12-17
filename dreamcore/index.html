@@ -502,14 +502,12 @@ jawU.renderOrder=7;jawU.scale.set(0.001,0.001,1);zero.add(jawU);
 var jawL=new THREE.Sprite(new THREE.SpriteMaterial({map:jawTexture(true),transparent:true,depthTest:false,depthWrite:false}));
 jawL.renderOrder=7;jawL.scale.set(0.001,0.001,1);zero.add(jawL);
 var nmEyeL=new THREE.PointLight(0xff1e1e,0,22);nmEyeL.position.set(0,4.4,0.6);zero.add(nmEyeL);
-var nmNeck=[],nmJawRoot=null,nmJawU=null,nmJawL=null;
+var nmNeckGrp=null,nmJawRoot=null,nmJawU=null,nmJawL=null;
 (function(){
-  var NR2=9;
-  for(var ni3=0;ni3<NR2;ni3++){
-    var r2=0.52-(ni3/NR2)*0.3;
-    var v=new THREE.Mesh(new THREE.SphereGeometry(r2,10,8),new THREE.MeshLambertMaterial({color:0x030303}));
-    v.scale.set(1,0.75,1);v.visible=false;zero.add(v);nmNeck.push(v);
-  }
+  var npts=[new THREE.Vector3(0,0,0),new THREE.Vector3(0.14,1.9,0.4),new THREE.Vector3(-0.16,3.8,0.85),new THREE.Vector3(0.12,5.5,1.3),new THREE.Vector3(0,6.7,1.75)];
+  var ncurve=new THREE.CatmullRomCurve3(npts);
+  var ntube=new THREE.Mesh(new THREE.TubeGeometry(ncurve,30,0.42,10,false),new THREE.MeshLambertMaterial({color:0x030303}));
+  nmNeckGrp=new THREE.Group();nmNeckGrp.add(ntube);nmNeckGrp.position.set(0,2.0,1.2);nmNeckGrp.visible=false;zero.add(nmNeckGrp);
   nmJawRoot=new THREE.Group();zero.add(nmJawRoot);nmJawRoot.visible=false;
   var gumM=new THREE.MeshLambertMaterial({color:0x1c0208,emissive:new THREE.Color(0x300008),emissiveIntensity:0.55});
   var toothM=new THREE.MeshLambertMaterial({color:0xd9d2c2,emissive:new THREE.Color(0x4a453a),emissiveIntensity:0.6});
@@ -1774,7 +1772,7 @@ function frame(now){
         else if(!(znmare>0.6&&zmode==="goto")){zmode="idle";}
       }
       else{
-        var zgs=znmare>0.5?1.2:Math.max(1.9,zwalkSpd*1.3);
+        var zgs=znmare>0.5?2.4:Math.max(1.9,zwalkSpd*1.3);
         zero.position.x+=zdx/zd2*zgs*dt;zero.position.z+=zdz/zd2*zgs*dt;
         if(zspin<=0&&zdance<=0&&zmac<=0)zero.rotation.y=Math.atan2(zdx,zdz);
       }
@@ -1839,33 +1837,23 @@ function frame(now){
     else{zero.rotation.x*=0.9;}
     if(znmare>0.01){
       var zln=znmare;
-      zero.rotation.x=zero.rotation.x*(1-zln)+1.18*zln;
-      if(zspin<=0&&zdance<=0&&zmac<=0)zero.rotation.z+=Math.sin(clockT*3.1)*0.05*zln;
       if(strikeT>0){strikeT-=dt;if(strikeT<=0.72&&!W.__nmSnap){W.__nmSnap=1;jawSnap=0.45;nmShriek(1.6);for(var sbi2=0;sbi2<4;sbi2++)bloodDrip(true);}}
       var lungeK=strikeT>0?Math.sin(Math.min(1,(1.1-strikeT)/0.35)*Math.PI)*zln:0;
-      var nny=2.2-zln*0.6,nnz=1.0+zln*1.8+lungeK*3.2;
-      var tipx=0,tipy=0,tipz=0,NTI=nmNeck.length;
-      for(var nv2=0;nv2<NTI;nv2++){
-        var f2=nv2/(NTI-1);
-        var vx3=Math.sin(clockT*1.7+nv2*0.6)*0.4*f2*zln;
-        var vy3=nny+f2*6.4*zln+Math.sin(clockT*2.3+nv2*0.5)*0.2*f2-lungeK*1.2*f2;
-        var vz3=nnz+f2*1.5+Math.sin(f2*Math.PI)*0.8*zln;
-        var vsc=Math.max(0.001,zln)*(0.4+0.6*(1-f2*0.6));
-        nmNeck[nv2].visible=zln>0.05;
-        nmNeck[nv2].position.set(vx3,vy3,vz3);
-        nmNeck[nv2].scale.set(vsc,vsc*0.72,vsc);
-        if(nv2===NTI-1){tipx=vx3;tipy=vy3+0.55;tipz=vz3;}
-      }
+      nmNeckGrp.visible=zln>0.05;
+      nmNeckGrp.scale.setScalar(Math.max(0.001,zln));
+      nmNeckGrp.rotation.z=Math.sin(clockT*1.15)*0.09*zln;
+      nmNeckGrp.rotation.x=-lungeK*0.5;
+      var tipy=2.0+6.7*zln-lungeK*1.0,tipz=1.2+1.75*zln+lungeK*2.8;
       starHead.position.y=tipy;starHead.position.z=tipz;
       zname.position.y=tipy+1.2;
       ziris.position.z=tipz;
-      nmEyeL.position.set(tipx,tipy+0.2,tipz+0.5);
+      nmEyeL.position.set(0,tipy+0.2,tipz+0.5);
       nmJawRoot.visible=zln>0.3;
-      nmJawRoot.position.set(tipx,tipy-0.55,tipz);
+      nmJawRoot.position.set(0,tipy-0.55,tipz);
       nmJawU.rotation.x=-(0.15+0.95*jawOpen);
       nmJawL.rotation.x=(0.12+0.85*jawOpen);
     }else{
-      for(var nv3=0;nv3<nmNeck.length;nv3++)nmNeck[nv3].visible=false;
+      nmNeckGrp.visible=false;
       nmJawRoot.visible=false;
       starHead.position.y=4.4;starHead.position.z=0;zname.position.y=5.6;ziris.position.z=0;
     }
