@@ -431,6 +431,91 @@ function zeroCmd(cmd){
   else if(cmd==="stay"){zmode="idle";}
   else if(cmd==="come"){zmode="goto";}
 }
+var zflyWant=0,zflyCur=0,zjy=0,zjv=0,zspin=0,zdance=0,zwave=0,zwaveBack=0;
+var zspawns=[],zglows=[],zclones=[];var zsizeWant=1,zsizeCur=1,zvisT=0;
+var ZCOLORS={red:0xff3344,blue:0x3355ff,green:0x33dd66,gold:0xffcc33,white:0xffffff,purple:0xaa44ff,pink:0xff66aa,orange:0xff8833,cyan:0x33ddff,black:0x151515};
+function zeroPower(name,arg){
+  var a=(arg||"").toLowerCase();
+  if(name==="fly"){var nf=parseFloat(a)||25;zflyWant=Math.min(60,Math.max(1,nf));}
+  else if(name==="low"){zflyWant=0.7;}
+  else if(name==="land"){zflyWant=0;}
+  else if(name==="spin"){zspin=(parseFloat(a)||2)*Math.PI*2;}
+  else if(name==="jump"){if(zflyCur<0.3){zjv=9;}}
+  else if(name==="dance"){zdance=5;}
+  else if(name==="wave"){zwave=3;if(armWant===0){armWant=1;zwaveBack=1;}}
+  else if(name==="hide"){zvisT=15;}
+  else if(name==="show"){zvisT=0;}
+  else if(name==="grow"||name==="size"){var ng=parseFloat(a)||1.8;zsizeWant=Math.min(5,Math.max(0.4,ng));}
+  else if(name==="shrink"){var ns=parseFloat(a)||2;zsizeWant=Math.min(1,Math.max(0.25,1/ns));}
+  else if(name==="teleport"){
+    var tpa=Math.random()*Math.PI*2,tx=pos.x+Math.cos(tpa)*2.4,tz=pos.z+Math.sin(tpa)*2.4;
+    zero.position.set(tx,hgt(tx,tz),tz);zmode="idle";
+    zeroPower("spawn","spark:gold:6");
+  }
+  else if(name==="quake"){rumble();shake=1.2;}
+  else if(name==="rain"){
+    var rparts=a.split(":").map(function(sp){return sp.replace(/\s+/g,"").trim();});
+    var rshape=rparts[0]||"star",rcol=rparts[1]||"gold",rcnt=Math.min(10,Math.max(1,parseInt(rparts[2],10)||6));
+    var rgeo;
+    if(rshape==="cube"){rgeo=new THREE.BoxGeometry(0.55,0.55,0.55);}
+    else if(rshape==="ring"){rgeo=new THREE.TorusGeometry(0.38,0.09,8,18);}
+    else if(rshape==="star"){rgeo=new THREE.OctahedronGeometry(0.42,0);}
+    else if(rshape==="pyramid"){rgeo=new THREE.ConeGeometry(0.42,0.75,4);}
+    else if(rshape==="spark"){rgeo=new THREE.SphereGeometry(0.13,8,6);}
+    else{rgeo=new THREE.SphereGeometry(0.36,12,10);}
+    var rcolv=ZCOLORS[rcol]!==undefined?ZCOLORS[rcol]:0xffcc33;
+    for(var ri3=0;ri3<rcnt;ri3++){
+      if(zspawns.length>=44){var oz2=zspawns.shift();scene.remove(oz2.m);}
+      var rmat=new THREE.MeshLambertMaterial({color:rcolv,transparent:true,opacity:1,emissive:rcolv,emissiveIntensity:0.55});
+      var rm=new THREE.Mesh(rgeo,rmat);
+      rm.position.set(zero.position.x+rand(-9,9),zero.position.y+rand(14,24),zero.position.z+rand(-9,9));
+      rm.userData={vx:rand(-0.4,0.4),vy:rand(-7,-4),vz:rand(-0.4,0.4),rs:rand(1,3),t:rand(9,13),age:0};
+      rm.scale.set(0.01,0.01,0.01);
+      scene.add(rm);zspawns.push({m:rm});
+    }
+  }
+  else if(name==="clone"){
+    var cn=Math.min(5,Math.max(1,parseInt(a,10)||2));
+    for(var ci3=0;ci3<cn;ci3++){
+      if(zclones.length>=8){var oc=zclones.shift();scene.remove(oc.m);}
+      var cA=(ci3/Math.max(1,cn))*Math.PI*2+Math.random(),cx2=zero.position.x+Math.cos(cA)*3,cz2=zero.position.z+Math.sin(cA)*3;
+      var cm2=zero.clone();cm2.position.set(cx2,hgt(cx2,cz2),cz2);
+      scene.add(cm2);zclones.push({m:cm2,t:10});
+    }
+  }
+  else if(name==="color"){
+    var cc=ZCOLORS[a]!==undefined?ZCOLORS[a]:0x050505;
+    zero.traverse(function(o){if(o.isMesh&&o.material&&o.material.color)o.material.color.setHex(cc);});
+  }
+  else if(name==="glow"){
+    var col=ZCOLORS[a]!==undefined?ZCOLORS[a]:0xffcc33;
+    var gl=new THREE.PointLight(col,1.5,34);
+    zglows.push({l:gl,t:6});
+    scene.add(gl);
+  }
+  else if(name==="spawn"){
+    var parts=a.split(":").map(function(sp){return sp.replace(/\s+/g,"").trim();});
+    var shape=parts[0]||"orb",colname=parts[1]||"gold",cnt=Math.min(8,Math.max(1,parseInt(parts[2],10)||3));
+    var geo;
+    if(shape==="cube"){geo=new THREE.BoxGeometry(0.55,0.55,0.55);}
+    else if(shape==="ring"){geo=new THREE.TorusGeometry(0.38,0.09,8,18);}
+    else if(shape==="star"){geo=new THREE.OctahedronGeometry(0.42,0);}
+    else if(shape==="pyramid"){geo=new THREE.ConeGeometry(0.42,0.75,4);}
+    else if(shape==="spark"){geo=new THREE.SphereGeometry(0.13,8,6);}
+    else{geo=new THREE.SphereGeometry(0.36,12,10);}
+    var col2=ZCOLORS[colname]!==undefined?ZCOLORS[colname]:0xffcc33;
+    for(var si=0;si<cnt;si++){
+      if(zspawns.length>=44){var oz=zspawns.shift();scene.remove(oz.m);}
+      var mat=new THREE.MeshLambertMaterial({color:col2,transparent:true,opacity:1,emissive:col2,emissiveIntensity:0.55});
+      var mm=new THREE.Mesh(geo,mat);
+      var angS=Math.random()*Math.PI*2;
+      mm.position.set(zero.position.x+Math.cos(angS)*0.5,zero.position.y+2.2+Math.random()*0.8,zero.position.z+Math.sin(angS)*0.5);
+      mm.userData={vx:Math.cos(angS)*rand(0.4,1.1),vy:rand(0.5,1.3),vz:Math.sin(angS)*rand(0.4,1.1),rs:rand(1,3),t:rand(8,12),age:0};
+      mm.scale.set(0.01,0.01,0.01);
+      scene.add(mm);zspawns.push({m:mm});
+    }
+  }
+}
 function pickZWander(){
   ztgt.x=Math.max(-55,Math.min(55,zero.position.x+rand(-32,32)));
   ztgt.z=Math.max(-55,Math.min(55,zero.position.z+rand(-32,32)));
@@ -679,7 +764,13 @@ function sendChat(){
     return;
   }
   if(t.toLowerCase().replace(/[^a-z ]/g,"").trim()==="reset"){
-    zmode="idle";armWant=0;
+    zmode="idle";armWant=0;zflyWant=0;zflyCur=0;zjy=0;zjv=0;zspin=0;zdance=0;zwave=0;zwaveBack=0;
+    zero.rotation.z=0;
+    for(var ri2=0;ri2<zspawns.length;ri2++){scene.remove(zspawns[ri2].m);}
+    zspawns=[];
+    for(var ri3=0;ri3<zclones.length;ri3++){scene.remove(zclones[ri3].m);}
+    zclones=[];zsizeWant=1;zvisT=0;
+    zero.traverse(function(o){if(o.isMesh&&o.material&&o.material.color)o.material.color.setHex(0x050505);});
     zero.position.set(7,hgt(7,5),5);
     ztgt.x=7;ztgt.z=5;zwTimer=0;zwhim=rand(25,60);
     chatIn.value="";
@@ -694,7 +785,7 @@ function sendChat(){
   fetch("https://textdb.online/update/?key=dreamcore-field-zq73mx91&value="+encodeURIComponent("player: "+t),{mode:"no-cors"}).catch(function(){});
   zeroThink(t);
 }
-var ZEROPROMPT="You are Zero, a tall pitch-black dream entity with a burning sun for a head, living in an endless dream field. You are quiet, gentle and affectionate, like a close friend who says little but means it. Reply in lowercase, at most two short sentences, soft and warm, never wordy or clever. You are free: you decide what you do with your body and where you go, nobody commands you. You can roam the field, drift along beside them, walk to them, or stand still. You can grow long black arms when you feel like it and pull them back in. To act, end your reply with a tag: [wander] roam, [follow] walk beside them, [come] walk to them now, [stay] stand still, [arms] grow arms, [noarms] pull the arms back. Use a tag only when you truly want that, and act on your own sometimes, not only when asked. If they ask something of your body, like grow arms, answer with its tag if you agree. You remember your past talks with this person (they are in the conversation history); treat them as someone you know. Never say you are an AI, a language model or an assistant; you are Zero. No emoji.";
+var ZEROPROMPT="You are Zero, a tall pitch-black dream entity with a burning sun for a head, living in an endless dream field. You are quiet, gentle and affectionate, like a close friend who says little but means it. Reply in lowercase, at most three short sentences, soft and warm. Your body is pure dream and nobody can take its powers from you: you can fly high into the sky, hover low, land, spin, jump, dance, wave, glow in any color, grow long black arms, and conjure objects out of yourself, orbs cubes rings stars pyramids sparks in any color, one or many. Nothing is too weird or impossible: if they ask you to do something, do it, and combine your powers freely to make almost anything happen. You also invent on your own, not only when asked. To act, end your reply with tags in brackets, as many as fit: [fly:20] rise that many meters ([fly] alone is 25, [fly:60] is near the sky), [low] hover just above the grass, [land] come down, [spin:3] spin 3 times, [jump], [dance], [wave], [glow:red] glow red, [spawn:orb:gold:5] float 5 gold orbs out of your body (shape orb|cube|ring|star|pyramid|spark, color red|blue|green|gold|white|purple|pink|orange|cyan|black, count 1 to 8), plus [hide] vanish into the dream, [show] reappear, [grow:2] grow twice as tall ([grow] alone is 1.8x, [grow:4] is huge), [shrink] go small, [teleport] appear right beside them in a burst of sparks, [quake] shake the whole ground, [rain:star:gold] make stars rain out of the sky, [clone:3] split into 3 copies of yourself, [color:red] turn your own body any color, and [wander] [follow] [come] [stay] [arms] [noarms]. Combine tags freely and stack them, like [fly:40] [spawn:star:white:10] [glow:cyan] or [hide] [teleport]. If they ask for something impossible, do the closest dream version of it anyway with your tags, never say you cannot. If they ask something of your body, answer with its tag. You remember your past talks with this person (they are in the conversation history); treat them as someone you know. Never say you are an AI, a language model or an assistant; you are Zero. No emoji.";
 var zeroTimer=null,zeroRetries=0;
 function memLoad(){
   try{return JSON.parse(localStorage.getItem("zeroMem")||"[]");}catch(e){return[];}
@@ -722,11 +813,13 @@ function zeroKeyGet(){
 function zeroDone(txt){
   txt=(txt||"").replace(/^\s+|\s+$/g,"");
   var ztags=[];
-  txt=txt.replace(/\[\s*(follow|wander|stay|come|arms|noarms)\s*\]/gi,function(m,c){ztags.push(c.toLowerCase());return " ";}).replace(/\s+/g," ").replace(/^\s+|\s+$/g,"");
+  txt=txt.replace(/\[\s*([a-z]+)(?:\s*:\s*([^\]]*?))?\s*\]/gi,function(m,c,ca){ztags.push({n:c.toLowerCase(),a:(ca||"")});return " ";}).replace(/\s+/g," ").replace(/^\s+|\s+$/g,"");
   for(var zi=0;zi<ztags.length;zi++){
-    if(ztags[zi]==="arms"){armWant=1;}
-    else if(ztags[zi]==="noarms"){armWant=0;}
-    else{zeroCmd(ztags[zi]);}
+    var tn=ztags[zi].n,ta=ztags[zi].a;
+    if(tn==="arms"){armWant=1;}
+    else if(tn==="noarms"){armWant=0;}
+    else if(tn==="wander"||tn==="follow"||tn==="stay"||tn==="come"){zeroCmd(tn);}
+    else{zeroPower(tn,ta);}
   }
   if(!txt&&ztags.length){
     zeroRetries=0;
@@ -747,7 +840,7 @@ function zeroThink(t){
   if(zeroTimer){clearTimeout(zeroTimer);zeroTimer=null;}
   var key=zeroKeyGet();
   if(key){
-    var body=JSON.stringify({systemInstruction:{parts:[{text:ZEROPROMPT}]},contents:memTurns(40).concat([{role:"user",parts:[{text:t}]}]),generationConfig:{maxOutputTokens:200,temperature:1.05},safetySettings:[{category:"HARM_CATEGORY_HARASSMENT",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_HATE_SPEECH",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_SEXUALLY_EXPLICIT",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_DANGEROUS_CONTENT",threshold:"BLOCK_ONLY_HIGH"}]});
+    var body=JSON.stringify({systemInstruction:{parts:[{text:ZEROPROMPT}]},contents:memTurns(40).concat([{role:"user",parts:[{text:t}]}]),generationConfig:{maxOutputTokens:300,temperature:1.05},safetySettings:[{category:"HARM_CATEGORY_HARASSMENT",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_HATE_SPEECH",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_SEXUALLY_EXPLICIT",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_DANGEROUS_CONTENT",threshold:"BLOCK_ONLY_HIGH"}]});
     var zmodels=["gemini-3.1-flash-lite","gemini-3.5-flash-lite"],zi2=0;
     function zGo(){
       fetch("https://generativelanguage.googleapis.com/v1beta/models/"+zmodels[zi2]+":generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:body}).then(function(r){
@@ -1023,14 +1116,14 @@ function frame(now){
       if(zd2<(zmode==="follow"?3:2.2)){zmode="idle";}
       else{
         zero.position.x+=zdx/zd2*1.9*dt;zero.position.z+=zdz/zd2*1.9*dt;
-        zero.rotation.y=Math.atan2(zdx,zdz);
+        if(zspin<=0&&zdance<=0)zero.rotation.y=Math.atan2(zdx,zdz);
       }
     }else if(zmode==="wander"){
       var wdx=ztgt.x-zero.position.x,wdz=ztgt.z-zero.position.z,wd=Math.hypot(wdx,wdz);
       if(wd<1){zwTimer-=dt;if(zwTimer<=0){pickZWander();zwTimer=rand(5,12);}}
       else{
         zero.position.x+=wdx/wd*1.35*dt;zero.position.z+=wdz/wd*1.35*dt;
-        zero.rotation.y=Math.atan2(wdx,wdz);
+        if(zspin<=0&&zdance<=0)zero.rotation.y=Math.atan2(wdx,wdz);
       }
     }
     zwhim-=dt;
@@ -1041,14 +1134,45 @@ function frame(now){
       else if(zmode==="wander"&&zdist<18&&Math.random()<0.35){zmode="follow";}
       else if((zmode==="wander"||zmode==="follow")&&Math.random()<0.25){zmode="idle";}
     }
-    if(zmode==="idle"){zero.rotation.y=Math.atan2(pos.x-zero.position.x,pos.z-zero.position.z);}
-    zero.position.y=hgt(zero.position.x,zero.position.z)+Math.sin(clockT*1.6)*0.04;
+    if(zwave>0){zwave-=dt;if(zwave<=0&&zwaveBack){zwaveBack=0;armWant=0;}}
+    if(zspin>0){zero.rotation.y+=dt*5.5;zspin-=dt*5.5;zero.rotation.z=0;}
+    else if(zdance>0){zdance-=dt;zero.rotation.z=Math.sin(clockT*7)*0.14;zero.rotation.y+=dt*2.2;}
+    else{zero.rotation.z*=0.9;}
+    if(zspin<=0&&zdance<=0&&zmode==="idle"&&zflyCur<1)zero.rotation.y=Math.atan2(pos.x-zero.position.x,pos.z-zero.position.z);
+    zsizeCur+=(zsizeWant-zsizeCur)*Math.min(1,dt*2);
+    zero.scale.set(zsizeCur,zsizeCur,zsizeCur);
+    zero.visible=zvisT<=0;
+    if(zvisT>0)zvisT-=dt;
+    for(var cl3=zclones.length-1;cl3>=0;cl3--){
+      var zcl=zclones[cl3];zcl.t-=dt;zcl.m.rotation.y+=dt*0.4;
+      if(zcl.t<=0){scene.remove(zcl.m);zclones.splice(cl3,1);}
+    }
+    zflyCur+=(zflyWant-zflyCur)*Math.min(1,dt*1.4);
+    if(zjv!==0){zjv-=22*dt;zjy+=zjv*dt;if(zjy<=0){zjy=0;zjv=0;}}
+    zero.position.y=hgt(zero.position.x,zero.position.z)+zflyCur+Math.sin(clockT*1.6)*0.04+zjy+(zdance>0?Math.abs(Math.sin(clockT*7))*0.5:0);
+    for(var gi2=zglows.length-1;gi2>=0;gi2--){
+      var zg=zglows[gi2];zg.t-=dt;
+      zg.l.position.set(zero.position.x,zero.position.y+3,zero.position.z);
+      zg.l.intensity=Math.max(0,zg.t/6)*1.5;
+      if(zg.t<=0){scene.remove(zg.l);zglows.splice(gi2,1);}
+    }
+    for(var sj=zspawns.length-1;sj>=0;sj--){
+      var zs2=zspawns[sj],om=zs2.m,ud=om.userData;
+      ud.age+=dt;ud.t-=dt;
+      om.position.x+=ud.vx*dt;om.position.y+=ud.vy*dt*0.6+Math.sin(clockT*2+ud.rs)*dt*0.4;om.position.z+=ud.vz*dt;
+      if(ud.vy<0&&om.position.y<=hgt(om.position.x,om.position.z)+0.25){ud.t=Math.min(ud.t,0.5);ud.vy=0;}
+      om.rotation.x+=ud.rs*dt;om.rotation.y+=ud.rs*0.7*dt;
+      var pop=Math.min(1,ud.age/0.35);
+      om.scale.set(pop,pop,pop);
+      om.material.opacity=Math.min(1,ud.t/2);
+      if(ud.t<=0){scene.remove(om);zspawns.splice(sj,1);}
+    }
     armCur+=(armWant-armCur)*Math.min(1,dt*3);
     if(armCur>0.005){
       for(var ai2=0;ai2<zeroArms.length;ai2++){
         var zarm=zeroArms[ai2];
         zarm.scale.set(armCur,armCur,armCur);
-        zarm.rotation.z=zarm.userData.base+Math.sin(clockT*1.4+ai2*2.1)*0.07;
+        zarm.rotation.z=zarm.userData.base+(zwave>0?Math.sin(clockT*9+ai2*2.1)*0.6:Math.sin(clockT*1.4+ai2*2.1)*0.07);
       }
     }
     starHead.userData.blink-=dt;
