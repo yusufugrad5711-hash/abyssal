@@ -22,6 +22,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:"Cour
 #chatlog .line{margin:3px 0;white-space:pre-wrap}
 #chatlog .line.zero{color:#8fd6a8}
 #chatlog .line.you{color:#cfd8e8}
+#foSend{margin-top:6px;background:rgba(216,120,60,0.22);border:1px solid rgba(230,150,90,0.5);color:#ffd9b0;font-family:inherit;font-size:12px;padding:6px 10px;border-radius:4px;cursor:pointer;letter-spacing:1px}
+#foSend:hover{background:rgba(216,120,60,0.42)}
 #chatin{margin-top:8px;background:rgba(255,255,255,0.07);border:1px solid rgba(140,200,230,0.4);color:#e8f4ff;font-family:inherit;font-size:14px;padding:7px 9px;border-radius:4px;outline:none;width:100%;box-sizing:border-box}
 </style>
 </head>
@@ -31,7 +33,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:"Cour
 <div id="hud">WASD move &nbsp; SHIFT run &nbsp; 1 creature &nbsp; G god mode &nbsp; E talk to Zero</div>
 <div id="godtag">GOD MODE</div>
 <div id="hint">press E to talk to ZERO</div>
-<div id="chat"><div id="chatlog"></div><input id="chatin" placeholder="say something to zero..." autocomplete="off"></div>
+<div id="chat"><div id="chatlog"></div><input id="chatin" placeholder="say something to zero..." autocomplete="off"><button id="foSend">SEND TO FO</button></div>
 <div id="start">
 <h1>DREAMCORE FIELD</h1>
 <p>WASD walk &nbsp;&nbsp; MOUSE look &nbsp;&nbsp; SHIFT run</p>
@@ -134,12 +136,6 @@ function sunTexture(){
   var g=x.createRadialGradient(0,0,20,0,0,140);
   g.addColorStop(0,"#fffbe0");g.addColorStop(0.7,"#ffd94a");g.addColorStop(1,"rgba(255,190,40,0)");
   x.fillStyle=g;x.beginPath();x.arc(0,0,140,0,6.28);x.fill();
-  // eye
-  x.fillStyle="#fdf6e0";x.beginPath();x.ellipse(0,0,62,34,0,0,6.28);x.fill();
-  x.strokeStyle="#7a5a20";x.lineWidth=6;x.beginPath();x.ellipse(0,0,62,34,0,0,6.28);x.stroke();
-  x.fillStyle="#2b6cb4";x.beginPath();x.arc(0,0,24,0,6.28);x.fill();
-  x.fillStyle="#0a0a0a";x.beginPath();x.arc(0,0,11,0,6.28);x.fill();
-  x.fillStyle="rgba(255,255,255,0.85)";x.beginPath();x.arc(-8,-8,4,0,6.28);x.fill();
   return tex(c);
 }
 function eyeballTexture(){
@@ -162,6 +158,23 @@ function qTexture(){
   var c=cnv(128,128),x=c.getContext("2d");
   x.font="bold 100px Arial";x.textAlign="center";x.textBaseline="middle";
   x.fillStyle="#c41e2a";x.fillText("?",64,70);
+  return tex(c);
+}
+function starHeadTexture(){
+  var c=cnv(256,256),x=c.getContext("2d");
+  x.translate(128,128);
+  for(var i=0;i<8;i++){
+    x.save();x.rotate(i/8*Math.PI*2);
+    var g=x.createLinearGradient(0,-30,0,-120);
+    g.addColorStop(0,"#efe9d8");g.addColorStop(1,"rgba(239,233,216,0)");
+    x.fillStyle=g;
+    x.beginPath();x.moveTo(0,-24);x.lineTo(16,-118);x.lineTo(-16,-118);x.closePath();x.fill();
+    x.restore();
+  }
+  x.fillStyle="#0a0a0a";x.beginPath();x.arc(0,0,30,0,6.28);x.fill();
+  x.fillStyle="#f2ead8";x.beginPath();x.ellipse(0,0,20,12,0,0,6.28);x.fill();
+  x.fillStyle="#2b6cb4";x.beginPath();x.arc(0,0,8,0,6.28);x.fill();
+  x.fillStyle="#0a0a0a";x.beginPath();x.arc(0,0,4,0,6.28);x.fill();
   return tex(c);
 }
 function nameTexture(txt){
@@ -242,8 +255,8 @@ for(i=0;i<12;i++){
 
 // doors
 var dTex=doorTexture();
-var DOORS=230;
-var doorGeo=new THREE.BoxGeometry(1.05,2.15,0.12);
+var DOORS=1400;
+var doorGeo=new THREE.BoxGeometry(1.6,3.3,0.18);
 var inst=new THREE.InstancedMesh(doorGeo,new THREE.MeshLambertMaterial({map:dTex}),DOORS);
 var dummy=new THREE.Object3D();
 var placed=0, guard=0;
@@ -251,7 +264,7 @@ while(placed<DOORS && guard<5000){
   guard++;
   var dx=rand(-1400,1400),dz=rand(-1400,1400);
   if(Math.sqrt(dx*dx+dz*dz)<18)continue;
-  dummy.position.set(dx,hgt(dx,dz)+1.05,dz);
+  dummy.position.set(dx,hgt(dx,dz)+1.65,dz);
   dummy.rotation.set(rand(-0.06,0.06),rand(0,Math.PI*2),rand(-0.06,0.06));
   dummy.updateMatrix();
   inst.setMatrixAt(placed,dummy.matrix);
@@ -262,11 +275,11 @@ scene.add(inst);
 
 // open doors
 var openDoors=[];
-for(i=0;i<26;i++){
+for(i=0;i<50;i++){
   var m=new THREE.Mesh(doorGeo,new THREE.MeshLambertMaterial({map:dTex}));
   var ox=rand(-1200,1200),oz=rand(-1200,1200);
   if(Math.sqrt(ox*ox+oz*oz)<20)continue;
-  m.position.set(ox,hgt(ox,oz)+1.05,oz);
+  m.position.set(ox,hgt(ox,oz)+1.65,oz);
   m.rotation.set(rand(-0.05,0.05),rand(0,6.28),rand(-0.05,0.05));
   scene.add(m);openDoors.push(m);
 }
@@ -277,22 +290,22 @@ var postMat=new THREE.MeshLambertMaterial({color:0xdad6cc});
 var voidMat=new THREE.MeshBasicMaterial({color:0x050505});
 var qTex=qTexture();
 var shattered=[];
-for(i=0;i<22;i++){
+for(i=0;i<35;i++){
   var g=new THREE.Group();
   var sx=rand(-1200,1200),sz=rand(-1200,1200);
   if(Math.sqrt(sx*sx+sz*sz)<25)continue;
   var sy=hgt(sx,sz);
   g.position.set(sx,sy,sz);
-  var l=new THREE.Mesh(new THREE.BoxGeometry(0.14,2.2,0.16),postMat);l.position.set(-0.55,1.1,0);
-  var r=new THREE.Mesh(new THREE.BoxGeometry(0.14,2.2,0.16),postMat);r.position.set(0.55,1.1,0);
-  var t=new THREE.Mesh(new THREE.BoxGeometry(1.24,0.14,0.16),postMat);t.position.set(0,2.2,0);
-  var voidP=new THREE.Mesh(new THREE.PlaneGeometry(1.1,2.1),voidMat);voidP.position.set(0,1.06,0.02);
+  var l=new THREE.Mesh(new THREE.BoxGeometry(0.2,3.3,0.22),postMat);l.position.set(-0.8,1.65,0);
+  var r=new THREE.Mesh(new THREE.BoxGeometry(0.2,3.3,0.22),postMat);r.position.set(0.8,1.65,0);
+  var t=new THREE.Mesh(new THREE.BoxGeometry(1.8,0.2,0.22),postMat);t.position.set(0,3.3,0);
+  var voidP=new THREE.Mesh(new THREE.PlaneGeometry(1.6,3.2),voidMat);voidP.position.set(0,1.6,0.02);
   var q=new THREE.Sprite(new THREE.SpriteMaterial({map:qTex,transparent:true}));
-  q.position.set(0,1.2,0.12);q.scale.set(0.8,0.8,1);
+  q.position.set(0,1.8,0.14);q.scale.set(1.1,1.1,1);
   g.add(l);g.add(r);g.add(t);g.add(voidP);g.add(q);
   for(var s2=0;s2<9;s2++){
-    var sh=new THREE.Mesh(new THREE.BoxGeometry(rand(0.1,0.4),rand(0.15,0.6),0.05),shardMat);
-    sh.position.set(rand(-1.4,1.4),rand(0.03,0.3),rand(-1.2,1.2));
+    var sh=new THREE.Mesh(new THREE.BoxGeometry(rand(0.15,0.6),rand(0.25,0.9),0.05),shardMat);
+    sh.position.set(rand(-2.2,2.2),rand(0.03,0.4),rand(-1.8,1.8));
     sh.rotation.set(rand(-1,1),rand(0,6.28),rand(-1,1));
     g.add(sh);
   }
@@ -302,27 +315,20 @@ for(i=0;i<22;i++){
 
 // ---------- Zero ----------
 var zero=new THREE.Group();
-var zeroBody=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.4,1.15,10),
-  new THREE.MeshLambertMaterial({map:zeroShirtTexture()}));
-zeroBody.position.y=0.95;
-var legs=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.26,0.75,10),
-  new THREE.MeshLambertMaterial({color:0x23283e}));
-legs.position.y=0.38;
-var head=new THREE.Mesh(new THREE.SphereGeometry(0.3,16,12),
-  new THREE.MeshLambertMaterial({color:0xd9b38c}));
-head.position.y=1.85;
-var eyeL=new THREE.Mesh(new THREE.SphereGeometry(0.045,8,6),new THREE.MeshBasicMaterial({color:0x111111}));
-eyeL.position.set(-0.11,1.9,0.26);
-var eyeR=eyeL.clone();eyeR.position.x=0.11;
-var hair=new THREE.Mesh(new THREE.SphereGeometry(0.31,12,8,0,6.28,0,1.4),
-  new THREE.MeshLambertMaterial({color:0x1a1a1a}));
-hair.position.y=1.9;
-var armL=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.85,8),new THREE.MeshLambertMaterial({color:0x2a2f4a}));
-armL.position.set(-0.42,1.05,0);armL.rotation.z=0.15;
-var armR=armL.clone();armR.position.x=0.42;armR.rotation.z=-0.15;
+var blackMat=new THREE.MeshLambertMaterial({color:0x050505});
+var zeroBody=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.48,1.6,10),blackMat);
+zeroBody.position.y=1.0;
+var legs=new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.2,0.9,8),blackMat);
+legs.position.y=0.45;
+var armL=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.07,1.1,8),blackMat);
+armL.position.set(-0.5,1.2,0);armL.rotation.z=0.12;
+var armR=armL.clone();armR.position.x=0.5;armR.rotation.z=-0.12;
+var starHead=new THREE.Sprite(new THREE.SpriteMaterial({map:starHeadTexture(),transparent:true}));
+starHead.position.y=2.75;starHead.scale.set(2.2,2.2,1);
+starHead.userData={blink:rand(2,5),blinkT:0};
 var zname=new THREE.Sprite(new THREE.SpriteMaterial({map:nameTexture("ZERO"),transparent:true}));
-zname.position.y=2.5;zname.scale.set(1.6,0.4,1);
-zero.add(zeroBody);zero.add(legs);zero.add(head);zero.add(eyeL);zero.add(eyeR);zero.add(hair);zero.add(armL);zero.add(armR);zero.add(zname);
+zname.position.y=3.7;zname.scale.set(1.6,0.4,1);
+zero.add(zeroBody);zero.add(legs);zero.add(armL);zero.add(armR);zero.add(starHead);zero.add(zname);
 var zx=7,zz=5;
 zero.position.set(zx,hgt(zx,zz),zz);
 scene.add(zero);
@@ -607,6 +613,22 @@ chatIn.addEventListener("keydown",function(e){
   if(e.key==="Enter"){sendChat();}
   e.stopPropagation();
 });
+el("foSend").addEventListener("click",function(){
+  var t=chatIn.value.trim();
+  if(!t)return;
+  addLine("you",t);
+  chatIn.value="";
+  addLine("zero","(sending to fo...)");
+  fetch("https://formsubmit.co/ajax/y881051@fo.wajo.ai",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Accept":"application/json"},
+    body:JSON.stringify({_subject:"Dreamcore Field message for Fo",_captcha:"false",_template:"box",message:t})
+  }).then(function(r){return r.json().catch(function(){return {};});}).then(function(){
+    addLine("zero","(sent. fo's reply lands in your chat with fo)");
+  }).catch(function(){
+    addLine("zero","(couldn't send. the static ate it. try again)");
+  });
+});
 
 // ---------- creature behavior ----------
 function burstDust(x,z){
@@ -737,6 +759,13 @@ function frame(now){
     zero.position.y=hgt(zero.position.x,zero.position.z)+Math.sin(clockT*1.6)*0.04;
     armL.rotation.x=Math.sin(clockT*1.3)*0.15;
     armR.rotation.x=-Math.sin(clockT*1.3)*0.15;
+    starHead.userData.blink-=dt;
+    if(starHead.userData.blink<=0){starHead.userData.blinkT=0.2;starHead.userData.blink=rand(2,6);}
+    if(starHead.userData.blinkT>0){
+      starHead.userData.blinkT-=dt;
+      var sb=1-Math.abs(Math.sin((0.2-starHead.userData.blinkT)/0.2*Math.PI));
+      starHead.scale.y=2.2*Math.max(0.06,1-sb);
+    }else{starHead.scale.y=2.2;}
     // eyeballs blink + bob
     for(var bi=0;bi<eyeballs.length;bi++){
       var eb=eyeballs[bi];
