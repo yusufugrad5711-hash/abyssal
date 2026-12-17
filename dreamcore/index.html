@@ -1279,6 +1279,7 @@ function startGame(){
   el("start").style.display="none";
   started=true;
   startAudio();
+  if(location.hash.indexOf("dreammac")>=0&&!W.__dmacFired){W.__dmacFired=1;setTimeout(function(){zeroPower("teleport","");setTimeout(function(){startMacarena();},1200);},2500);}
   try{renderer.domElement.requestPointerLock();}catch(e){}
   setTimeout(function(){
     addLine("zero","you made it to the field.");
@@ -1445,7 +1446,8 @@ function frame(now){
     var zd=Math.hypot(zero.position.x-pos.x,zero.position.z-pos.z);
     el("hint").style.display=(zd<6&&!chatOpen)?"block":"none";
     // zero moves like the field is his: walks, follows, wanders, stands, on his own terms
-    if(zmode==="follow"||zmode==="goto"){
+    if(zmac>0){/* dancing in place */}
+    else if(zmode==="follow"||zmode==="goto"){
       var zdx=pos.x-zero.position.x,zdz=pos.z-zero.position.z,zd2=Math.hypot(zdx,zdz);
       if(zd2<(zmode==="follow"?3:2.2)){zmode="idle";}
       else{
@@ -1479,7 +1481,7 @@ function frame(now){
       if(od>0.3){zero.position.x+=odx/od*1.7*dt;zero.position.z+=odz/od*1.7*dt;if(zspin<=0&&zdance<=0&&zmac<=0)zero.rotation.y=Math.atan2(odx,odz);}
     }
     zwhim-=dt;
-    if(zwhim<=0){
+    if(zwhim<=0&&zmac<=0){
       zwhim=rand(16,42);
       var zdist=Math.hypot(zero.position.x-pos.x,zero.position.z-pos.z);
       zwalkSpd=Math.random()<0.4?0.95:1.5;
@@ -1676,9 +1678,7 @@ W.addEventListener("resize",function(){
   sizeVHS();
 });
 // dev hooks (inside the closure so they reach the game)
-if(location.hash.indexOf("dreammac")>=0){
-  setTimeout(function(){zeroPower("teleport","");setTimeout(function(){startMacarena();},1200);},3000);
-}else if(location.hash.indexOf("dreamtest")>=0){
+if(location.hash.indexOf("dreamtest")>=0){
   setTimeout(function(){zeroPower("legs","");zwhim=9999;zmode="idle";zeroPower("teleport","");},2600);
 }
 })();
