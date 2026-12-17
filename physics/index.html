@@ -6,7 +6,7 @@ canvas{display:block}
 #hud h1{font-size:36px;margin:0 0 10px;letter-spacing:2px}
 #hud p{margin:3px 0;font-size:15px;color:#274a63}
 </style></head><body>
-<div id="hud"><h1>JIGGLE BALL</h1><p>click to play</p><p>WASD move &nbsp;·&nbsp; mouse look &nbsp;·&nbsp; space jump &nbsp;·&nbsp; shift run</p><p>walk into the ball to push it &nbsp;·&nbsp; jump on top to bounce &nbsp;·&nbsp; click to kick</p><p>R resets the ball</p></div>
+<div id="hud"><h1>JIGGLE BALL</h1><p>click to play</p><p>WASD or arrows move &nbsp;·&nbsp; mouse look &nbsp;·&nbsp; space jump &nbsp;·&nbsp; shift run</p><p>walk into the ball to push it &nbsp;·&nbsp; jump on top to bounce &nbsp;·&nbsp; click to kick</p><p>R resets the ball</p></div>
 <script>
 /**
  * @license
@@ -226,10 +226,10 @@ function tick(now){
  // player
  const sp=(keys.ShiftLeft||keys.ShiftRight)?9.2:5.6;
  let fx=0,fz=0;
- if(keys.KeyW){fx-=Math.sin(player.yaw);fz-=Math.cos(player.yaw);}
- if(keys.KeyS){fx+=Math.sin(player.yaw);fz+=Math.cos(player.yaw);}
- if(keys.KeyA){fx-=Math.cos(player.yaw);fz+=Math.sin(player.yaw);}
- if(keys.KeyD){fx+=Math.cos(player.yaw);fz-=Math.sin(player.yaw);}
+ if(keys.KeyW||keys.ArrowUp){fx-=Math.sin(player.yaw);fz-=Math.cos(player.yaw);}
+ if(keys.KeyS||keys.ArrowDown){fx+=Math.sin(player.yaw);fz+=Math.cos(player.yaw);}
+ if(keys.KeyA||keys.ArrowLeft){fx-=Math.cos(player.yaw);fz+=Math.sin(player.yaw);}
+ if(keys.KeyD||keys.ArrowRight){fx+=Math.cos(player.yaw);fz-=Math.sin(player.yaw);}
  const fl=Math.hypot(fx,fz);
  if(fl>0){fx=fx/fl*sp;fz=fz/fl*sp;}
  const k=Math.min(1,12*dt);
