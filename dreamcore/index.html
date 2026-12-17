@@ -407,6 +407,34 @@ zero.add(zeroBody);zero.add(starHead);zero.add(zname);
 var zx=7,zz=5;
 zero.position.set(zx,hgt(zx,zz),zz);
 scene.add(zero);
+var zeroArms=[];
+function zeroMakeArm(side){
+  var arm=new THREE.Group();
+  var limb=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.21,2.2,10),new THREE.MeshLambertMaterial({color:0x050505}));
+  limb.position.y=-1.1;
+  var hand=new THREE.Mesh(new THREE.SphereGeometry(0.26,10,8),new THREE.MeshLambertMaterial({color:0x050505}));
+  hand.position.y=-2.3;
+  arm.add(limb);arm.add(hand);
+  arm.position.set(side*0.66,3.15,0);
+  arm.rotation.z=side*-0.22;
+  arm.userData.base=arm.rotation.z;
+  arm.scale.set(0.01,0.01,0.01);
+  zero.add(arm);
+  return arm;
+}
+zeroArms.push(zeroMakeArm(1));zeroArms.push(zeroMakeArm(-1));
+var armWant=0,armCur=0.01;
+var zmode="idle",ztgt={x:7,z:5},zwTimer=0,zwhim=rand(25,60);
+function zeroCmd(cmd){
+  if(cmd==="follow"){zmode="follow";}
+  else if(cmd==="wander"){zmode="wander";pickZWander();zwTimer=0;}
+  else if(cmd==="stay"){zmode="idle";}
+  else if(cmd==="come"){zmode="goto";}
+}
+function pickZWander(){
+  ztgt.x=Math.max(-55,Math.min(55,zero.position.x+rand(-32,32)));
+  ztgt.z=Math.max(-55,Math.min(55,zero.position.z+rand(-32,32)));
+}
 
 // ---------- creature ----------
 var creature=new THREE.Group();
@@ -650,6 +678,15 @@ function sendChat(){
     addLine("zero","(okay. i let it all go. we start fresh.)");
     return;
   }
+  if(t.toLowerCase().replace(/[^a-z ]/g,"").trim()==="reset"){
+    zmode="idle";armWant=0;
+    zero.position.set(7,hgt(7,5),5);
+    ztgt.x=7;ztgt.z=5;zwTimer=0;zwhim=rand(25,60);
+    chatIn.value="";
+    blip(300);
+    addLine("zero","(okay. back where i started. arms back in.)");
+    return;
+  }
   addLine("you",t);
   chatIn.value="";
   blip(520);
@@ -657,7 +694,7 @@ function sendChat(){
   fetch("https://textdb.online/update/?key=dreamcore-field-zq73mx91&value="+encodeURIComponent("player: "+t),{mode:"no-cors"}).catch(function(){});
   zeroThink(t);
 }
-var ZEROPROMPT="You are Zero. You are quiet, gentle and affectionate, like a close friend who says little but means it. Reply in lowercase, at most two short sentences, soft and warm, never wordy or clever. You remember your past talks with this person (they are in the conversation history); treat them as someone you know. Never say you are an AI, a language model or an assistant; you are Zero. No emoji.";
+var ZEROPROMPT="You are Zero, a tall pitch-black dream entity with a burning sun for a head, living in an endless dream field. You are quiet, gentle and affectionate, like a close friend who says little but means it. Reply in lowercase, at most two short sentences, soft and warm, never wordy or clever. You are free: you decide what you do with your body and where you go, nobody commands you. You can roam the field, drift along beside them, walk to them, or stand still. You can grow long black arms when you feel like it and pull them back in. To act, end your reply with a tag: [wander] roam, [follow] walk beside them, [come] walk to them now, [stay] stand still, [arms] grow arms, [noarms] pull the arms back. Use a tag only when you truly want that, and act on your own sometimes, not only when asked. If they ask something of your body, like grow arms, answer with its tag if you agree. You remember your past talks with this person (they are in the conversation history); treat them as someone you know. Never say you are an AI, a language model or an assistant; you are Zero. No emoji.";
 var zeroTimer=null,zeroRetries=0;
 function memLoad(){
   try{return JSON.parse(localStorage.getItem("zeroMem")||"[]");}catch(e){return[];}
@@ -684,6 +721,18 @@ function zeroKeyGet(){
 }
 function zeroDone(txt){
   txt=(txt||"").replace(/^\s+|\s+$/g,"");
+  var ztags=[];
+  txt=txt.replace(/\[\s*(follow|wander|stay|come|arms|noarms)\s*\]/gi,function(m,c){ztags.push(c.toLowerCase());return " ";}).replace(/\s+/g," ").replace(/^\s+|\s+$/g,"");
+  for(var zi=0;zi<ztags.length;zi++){
+    if(ztags[zi]==="arms"){armWant=1;}
+    else if(ztags[zi]==="noarms"){armWant=0;}
+    else{zeroCmd(ztags[zi]);}
+  }
+  if(!txt&&ztags.length){
+    zeroRetries=0;
+    if(pendEl){pendEl.parentNode.removeChild(pendEl);pendEl=null;}
+    return true;
+  }
   if(!txt)return false;
   if(txt.length>260)txt=txt.slice(0,257).replace(/\s+\S*$/,"")+"...";
   zeroRetries=0;
@@ -698,17 +747,24 @@ function zeroThink(t){
   if(zeroTimer){clearTimeout(zeroTimer);zeroTimer=null;}
   var key=zeroKeyGet();
   if(key){
-    var body=JSON.stringify({systemInstruction:{parts:[{text:ZEROPROMPT}]},contents:memTurns(40).concat([{role:"user",parts:[{text:t}]}]),generationConfig:{maxOutputTokens:100,temperature:1.05},safetySettings:[{category:"HARM_CATEGORY_HARASSMENT",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_HATE_SPEECH",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_SEXUALLY_EXPLICIT",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_DANGEROUS_CONTENT",threshold:"BLOCK_ONLY_HIGH"}]});
-    fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:body}).then(function(r){
-      if(r.status===400||r.status===403){
-        try{localStorage.removeItem("zeroKey");}catch(e){}
-        addLine("zero","(that key didn't take. grab it again at aistudio.google.com/apikey and type: key <key>)");
-      }
-      return r.ok?r.json():Promise.reject(r.status);
-    }).then(function(j){
-      var txt=(j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts&&j.candidates[0].content.parts[0]&&j.candidates[0].content.parts[0].text)||"";
-      if(!zeroDone(txt))throw 0;
-    }).catch(function(){zeroPoll(t);});
+    var body=JSON.stringify({systemInstruction:{parts:[{text:ZEROPROMPT}]},contents:memTurns(40).concat([{role:"user",parts:[{text:t}]}]),generationConfig:{maxOutputTokens:200,temperature:1.05},safetySettings:[{category:"HARM_CATEGORY_HARASSMENT",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_HATE_SPEECH",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_SEXUALLY_EXPLICIT",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_DANGEROUS_CONTENT",threshold:"BLOCK_ONLY_HIGH"}]});
+    var zmodels=["gemini-3.1-flash-lite","gemini-3.5-flash-lite"],zi2=0;
+    function zGo(){
+      fetch("https://generativelanguage.googleapis.com/v1beta/models/"+zmodels[zi2]+":generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:body}).then(function(r){
+        if((r.status===400||r.status===403||r.status===404)&&zi2+1<zmodels.length){zi2++;return zGo();}
+        if(r.status===400||r.status===403){
+          try{localStorage.removeItem("zeroKey");}catch(e){}
+          addLine("zero","(that key didn't take. grab it again at aistudio.google.com/apikey and type: key <key>)");
+          return null;
+        }
+        return r.ok?r.json():Promise.reject(r.status);
+      }).then(function(j){
+        if(!j)return;
+        var txt=(j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts&&j.candidates[0].content.parts[0]&&j.candidates[0].content.parts[0].text)||"";
+        if(!zeroDone(txt))throw 0;
+      }).catch(function(){zeroPoll(t);});
+    }
+    zGo();
   }else{
     zeroPoll(t);
   }
@@ -801,7 +857,7 @@ function startGame(){
   try{renderer.domElement.requestPointerLock();}catch(e){}
   setTimeout(function(){
     addLine("zero","you made it to the field.");
-    addLine("zero","walk up to me and press E when you want to talk.");
+    addLine("zero","find me in the field and press E when you want to talk. i wander when i feel like it.");
   },1200);
 }
 W.startGame=startGame;
@@ -961,9 +1017,40 @@ function frame(now){
     // hint
     var zd=Math.hypot(zero.position.x-pos.x,zero.position.z-pos.z);
     el("hint").style.display=(zd<6&&!chatOpen)?"block":"none";
-    // zero faces you + bob
-    zero.rotation.y=Math.atan2(pos.x-zero.position.x,pos.z-zero.position.z);
+    // zero moves like the field is his: walks, follows, wanders, stands, on his own terms
+    if(zmode==="follow"||zmode==="goto"){
+      var zdx=pos.x-zero.position.x,zdz=pos.z-zero.position.z,zd2=Math.hypot(zdx,zdz);
+      if(zd2<(zmode==="follow"?3:2.2)){zmode="idle";}
+      else{
+        zero.position.x+=zdx/zd2*1.9*dt;zero.position.z+=zdz/zd2*1.9*dt;
+        zero.rotation.y=Math.atan2(zdx,zdz);
+      }
+    }else if(zmode==="wander"){
+      var wdx=ztgt.x-zero.position.x,wdz=ztgt.z-zero.position.z,wd=Math.hypot(wdx,wdz);
+      if(wd<1){zwTimer-=dt;if(zwTimer<=0){pickZWander();zwTimer=rand(5,12);}}
+      else{
+        zero.position.x+=wdx/wd*1.35*dt;zero.position.z+=wdz/wd*1.35*dt;
+        zero.rotation.y=Math.atan2(wdx,wdz);
+      }
+    }
+    zwhim-=dt;
+    if(zwhim<=0){
+      zwhim=rand(30,75);
+      var zdist=Math.hypot(zero.position.x-pos.x,zero.position.z-pos.z);
+      if(zmode==="idle"&&zdist>6&&Math.random()<0.4){zmode="wander";pickZWander();zwTimer=0;}
+      else if(zmode==="wander"&&zdist<18&&Math.random()<0.35){zmode="follow";}
+      else if((zmode==="wander"||zmode==="follow")&&Math.random()<0.25){zmode="idle";}
+    }
+    if(zmode==="idle"){zero.rotation.y=Math.atan2(pos.x-zero.position.x,pos.z-zero.position.z);}
     zero.position.y=hgt(zero.position.x,zero.position.z)+Math.sin(clockT*1.6)*0.04;
+    armCur+=(armWant-armCur)*Math.min(1,dt*3);
+    if(armCur>0.005){
+      for(var ai2=0;ai2<zeroArms.length;ai2++){
+        var zarm=zeroArms[ai2];
+        zarm.scale.set(armCur,armCur,armCur);
+        zarm.rotation.z=zarm.userData.base+Math.sin(clockT*1.4+ai2*2.1)*0.07;
+      }
+    }
     starHead.userData.blink-=dt;
     if(starHead.userData.blink<=0){starHead.userData.blinkT=0.2;starHead.userData.blink=rand(2,6);}
     if(starHead.userData.blinkT>0){
