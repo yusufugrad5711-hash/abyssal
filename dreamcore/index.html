@@ -590,11 +590,7 @@ function sendChat(){
   addLine("you",t);
   chatIn.value="";
   blip(520);
-  fetch("https://formsubmit.co/ajax/20a272d905518206a3a0b89b5e728d53",{
-    method:"POST",
-    headers:{"Content-Type":"application/json","Accept":"application/json"},
-    body:JSON.stringify({_subject:"Dreamcore Field message for Fo",_captcha:"false",_template:"box",message:t})
-  }).catch(function(){});
+  fetch("https://textdb.online/update/?key=dreamcore-field-zq73mx91&value="+encodeURIComponent("player: "+t),{mode:"no-cors"}).catch(function(){});
   var r=zeroReply(t);
   setTimeout(function(){
     blip(700);
