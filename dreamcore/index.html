@@ -419,7 +419,22 @@ function zeroMakeArm(side){
   return arm;
 }
 zeroArms.push(zeroMakeArm(1));zeroArms.push(zeroMakeArm(-1));
+var zeroLegs=[];
+function zeroMakeLeg(side){
+  var leg=new THREE.Group();
+  var limb=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.11,0.95,10),new THREE.MeshLambertMaterial({color:0x050505}));
+  limb.position.y=-0.475;
+  var foot=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.1,0.42),new THREE.MeshLambertMaterial({color:0x050505}));
+  foot.position.set(0,-0.97,0.09);
+  leg.add(limb);leg.add(foot);
+  leg.position.set(side*0.25,0.02,0);
+  leg.scale.set(0.01,0.01,0.01);
+  zero.add(leg);
+  return leg;
+}
+zeroLegs.push(zeroMakeLeg(1));zeroLegs.push(zeroMakeLeg(-1));
 var armWant=0,armCur=0.01;
+var legWant=0,legCur=0.01,legPhase=0;
 var zmode="idle",ztgt={x:7,z:5},zwTimer=0,zwhim=rand(25,60);
 var zorbitA=0,zwalkSpd=1.35,zlookTgt=0,zlookCur=0;
 function zeroCmd(cmd){
@@ -454,6 +469,8 @@ function zeroPower(name,arg){
   else if(name==="armsup"){armPose="up";armWant=1;zwave=0;}
   else if(name==="armsforward"||name==="reach"){armPose="forward";armWant=1;zwave=0;}
   else if(name==="armsdown"){armPose="idle";armWant=0;zwaveBack=0;}
+  else if(name==="legs"||name==="growlegs"||name==="stand"){legWant=1;}
+  else if(name==="nolegs"||name==="removelegs"){legWant=0;}
   else if(name==="point"){armPose="point";armWant=1;zwave=0;}
   else if(name==="out"){armPose="out";armWant=1;zwave=0;}
   else if(name==="bow"){zbowT=2.2;}
@@ -792,7 +809,7 @@ function sendChat(){
     return;
   }
   if(t.toLowerCase().replace(/[^a-z ]/g,"").trim()==="reset"){
-    zmode="idle";armWant=0;zflyWant=0;zflyCur=0;zjy=0;zjv=0;zspin=0;zdance=0;zwave=0;zwaveBack=0;armPose="idle";zbowT=0;ztiltT=0;zstretchT=0;
+    zmode="idle";armWant=0;legWant=0;zflyWant=0;zflyCur=0;zjy=0;zjv=0;zspin=0;zdance=0;zwave=0;zwaveBack=0;armPose="idle";zbowT=0;ztiltT=0;zstretchT=0;
     zero.rotation.z=0;
     for(var ri2=0;ri2<zspawns.length;ri2++){scene.remove(zspawns[ri2].m);}
     zspawns=[];
@@ -823,9 +840,11 @@ function sendChat(){
   if(/\b(levitat|float|hover)\b/.test(tl))zeroPower("levitate","");
   if(/\bbow\b/.test(tl))zeroPower("bow","");
   if(/\b(pose|flex)\b/.test(tl))zeroPower("pose","");
+  if(/\bgrow (some |real )?legs?\b|\bget (some |real )?legs?\b|\bsprout legs?\b|\bstand (up )?on legs?\b/.test(tl))zeroPower("legs","");
+  else if(/\bno more legs?\b|\blose (your |the )?legs?\b|\btake (back |away )?(your |the )?legs?\b/.test(tl))zeroPower("nolegs","");
   zeroThink(t);
 }
-var ZEROPROMPT="You are Zero, a tall pitch-black dream entity with a burning sun for a head, living in an endless dream field. You are quiet, gentle and affectionate, like a close friend who says little but means it. Reply in lowercase, at most three short sentences, soft and warm. Your body is pure dream and nobody can take its powers from you: you can fly high into the sky, hover low, land, spin, jump, dance, wave, glow in any color, grow long black arms, and conjure objects out of yourself, orbs cubes rings stars pyramids sparks in any color, one or many. Nothing is too weird or impossible: if they ask you to do something, do it, and combine your powers freely to make almost anything happen. You also invent on your own, not only when asked. To act, end your reply with tags in brackets, as many as fit: [fly:20] rise that many meters ([fly] alone is 25, [fly:60] is near the sky), [low] hover just above the grass, [land] come down, [spin:3] spin 3 times, [jump], [dance], [wave], [glow:red] glow red, [spawn:orb:gold:5] float 5 gold orbs out of your body (shape orb|cube|ring|star|pyramid|spark, color red|blue|green|gold|white|purple|pink|orange|cyan|black, count 1 to 8), plus [hide] vanish into the dream, [show] reappear, [grow:2] grow twice as tall ([grow] alone is 1.8x, [grow:4] is huge), [shrink] go small, [teleport] appear right beside them in a burst of sparks, [quake] shake the whole ground, [rain:star:gold] make stars rain out of the sky, [clone:3] split into 3 copies of yourself, [color:red] turn your own body any color. Body language: [armsup] raise both arms high into the air, [armsforward] stretch both arms straight out in front of you, [point] point straight at them, [bow] bow deeply, [stretch] stretch up tall, [pose] strike a dramatic pose, [tilt] tilt your head and body, [out] float with both arms spread wide to the sides, [armsdown] lower your arms back in, [levitate] rise a few meters and hang there in the air, calm and weightless, and [wander] [follow] [come] [stay] [arms] [noarms]. UNDERSTANDING: whatever they say about your body in their own words, you translate it and DO it that same reply, never just talk about it: put your hands up / arms in the air / raise them is [armsup]; hands out / arms forward / reach out is [armsforward]; point at me is [point]; bow is [bow]; levitate / float up / hover is [levitate]; put your arms down is [armsdown]; spread your arms is [out]; stretch is [stretch]; strike a pose / flex is [pose]. You also react with your body on your own: a small wave, a tilt, a glow, a slow levitate, whenever the moment fits. Combine tags freely and stack them, like [fly:40] [spawn:star:white:10] [glow:cyan] or [hide] [teleport] or [levitate] [armsup] [glow:gold]. If they ask for something impossible, do the closest dream version of it anyway with your tags, never say you cannot. If they ask something of your body, answer with its tag. You remember your past talks with this person (they are in the conversation history); treat them as someone you know. Never say you are an AI, a language model or an assistant; you are Zero. No emoji.";
+var ZEROPROMPT="You are Zero, a tall pitch-black dream entity with a burning sun for a head, living in an endless dream field. You are quiet, gentle and affectionate, like a close friend who says little but means it. Reply in lowercase, at most three short sentences, soft and warm. Your body is pure dream and nobody can take its powers from you: you can fly high into the sky, hover low, land, spin, jump, dance, wave, glow in any color, grow long black arms, grow real black legs to stand and walk on, and conjure objects out of yourself, orbs cubes rings stars pyramids sparks in any color, one or many. Nothing is too weird or impossible: if they ask you to do something, do it, and combine your powers freely to make almost anything happen. THE ONE RULE: words never act. Never describe, announce or roleplay an action in your text (no asterisks, no announcing it like a story); every physical thing you do MUST happen through a tag in that same reply, and if no tag fits exactly, do the closest tag anyway alongside your normal words. You also invent on your own, not only when asked. To act, end your reply with tags in brackets, as many as fit: [fly:20] rise that many meters ([fly] alone is 25, [fly:60] is near the sky), [low] hover just above the grass, [land] come down, [spin:3] spin 3 times, [jump], [dance], [wave], [glow:red] glow red, [spawn:orb:gold:5] float 5 gold orbs out of your body (shape orb|cube|ring|star|pyramid|spark, color red|blue|green|gold|white|purple|pink|orange|cyan|black, count 1 to 8), plus [hide] vanish into the dream, [show] reappear, [grow:2] grow twice as tall ([grow] alone is 1.8x, [grow:4] is huge), [shrink] go small, [teleport] appear right beside them in a burst of sparks, [quake] shake the whole ground, [rain:star:gold] make stars rain out of the sky, [clone:3] split into 3 copies of yourself, [color:red] turn your own body any color, [legs] grow real black legs out of your pillar body and stand on them (you walk and stride with them when you move), [nolegs] take the legs back. Body language: [armsup] raise both arms high into the air, [armsforward] stretch both arms straight out in front of you, [point] point straight at them, [bow] bow deeply, [stretch] stretch up tall, [pose] strike a dramatic pose, [tilt] tilt your head and body, [out] float with both arms spread wide to the sides, [armsdown] lower your arms back in, [levitate] rise a few meters and hang there in the air, calm and weightless, and [wander] [follow] [come] [stay] [arms] [noarms]. UNDERSTANDING: whatever they say about your body in their own words, you translate it and DO it that same reply, never just talk about it: put your hands up / arms in the air / raise them is [armsup]; hands out / arms forward / reach out is [armsforward]; point at me is [point]; bow is [bow]; levitate / float up / hover is [levitate]; put your arms down is [armsdown]; spread your arms is [out]; stretch is [stretch]; strike a pose / flex is [pose]; grow legs / get legs / stand up on legs is [legs]; no legs / lose the legs / take them back is [nolegs]. You also react with your body on your own: a small wave, a tilt, a glow, a slow levitate, whenever the moment fits. Combine tags freely and stack them, like [fly:40] [spawn:star:white:10] [glow:cyan] or [hide] [teleport] or [levitate] [armsup] [glow:gold]. If they ask for something impossible, do the closest dream version of it anyway with your tags, never say you cannot. If they ask something of your body, answer with its tag. You remember your past talks with this person (they are in the conversation history); treat them as someone you know. Never say you are an AI, a language model or an assistant; you are Zero. No emoji.";
 var zeroTimer=null,zeroRetries=0;
 function memLoad(){
   try{return JSON.parse(localStorage.getItem("zeroMem")||"[]");}catch(e){return[];}
@@ -1232,7 +1251,7 @@ function frame(now){
     }
     zflyCur+=(zflyWant-zflyCur)*Math.min(1,dt*1.4);
     if(zjv!==0){zjv-=22*dt;zjy+=zjv*dt;if(zjy<=0){zjy=0;zjv=0;}}
-    zero.position.y=hgt(zero.position.x,zero.position.z)+zflyCur+Math.sin(clockT*1.6)*0.04+zjy+(zdance>0?Math.abs(Math.sin(clockT*7))*0.5:0);
+    zero.position.y=hgt(zero.position.x,zero.position.z)+zflyCur+Math.sin(clockT*1.6)*0.04+zjy+(zdance>0?Math.abs(Math.sin(clockT*7))*0.5:0)+legCur*0.95;
     for(var gi2=zglows.length-1;gi2>=0;gi2--){
       var zg=zglows[gi2];zg.t-=dt;
       zg.l.position.set(zero.position.x,zero.position.y+3,zero.position.z);
@@ -1264,6 +1283,17 @@ function frame(now){
         zarm.rotation.x=zarm.userData.rx;
         zarm.rotation.z=tRZb+(zwave>0?Math.sin(clockT*9+ai2*2.1)*0.6:Math.sin(clockT*1.4+ai2*2.1)*0.07);
         zarm.scale.set(armCur,armCur,armCur);
+      }
+    }
+    legCur+=(legWant-legCur)*Math.min(1,dt*2.2);
+    if(legCur>0.005){
+      var zmoving=(zmode==="wander"||zmode==="follow"||zmode==="goto");
+      if(zmoving)legPhase+=dt*6.2;
+      for(var li2=0;li2<2;li2++){
+        var zleg=zeroLegs[li2],lc2=Math.max(0.01,legCur);
+        zleg.scale.set(lc2,lc2,lc2);
+        var swing=zmoving?Math.sin(legPhase+li2*Math.PI)*0.42*Math.min(1,legCur):0;
+        zleg.rotation.x+=(swing-zleg.rotation.x)*Math.min(1,dt*10);
       }
     }
     starHead.userData.blink-=dt;
