@@ -78,6 +78,7 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 
 // ---------- textures ----------
 function cnv(w,h){var c=D.createElement("canvas");c.width=w;c.height=h;return c;}
+function lemonPath(x,cx,cy,rx,ry,tilt){x.save();x.translate(cx,cy);x.rotate(tilt);x.beginPath();x.moveTo(-rx,0);x.bezierCurveTo(-rx*0.42,-ry,rx*0.42,-ry,rx,0);x.bezierCurveTo(rx*0.42,ry,-rx*0.42,ry,-rx,0);x.closePath();x.restore();}
 function tex(c,rx,ry){
   var t=new THREE.CanvasTexture(c);
   t.wrapS=t.wrapT=THREE.RepeatWrapping;
@@ -191,19 +192,22 @@ function starHeadTexture(){
   dg.addColorStop(1,"#f2a71f");
   x.fillStyle=dg;x.beginPath();x.arc(0,0,50,0,6.28);x.fill();
   x.strokeStyle="rgba(214,138,20,0.8)";x.lineWidth=3;x.beginPath();x.arc(0,0,49,0,6.28);x.stroke();
-  var eg=x.createRadialGradient(-7,-9,3,0,0,33);
+  lemonPath(x,0,2,34,23,-0.16);
+  var eg=x.createRadialGradient(-7,-9,3,0,0,34);
   eg.addColorStop(0,"#ffffff");eg.addColorStop(0.75,"#e8e2d2");eg.addColorStop(1,"#b9b2a2");
-  x.fillStyle=eg;x.beginPath();x.arc(0,0,32,0,6.28);x.fill();
-  x.strokeStyle="rgba(15,15,15,0.85)";x.lineWidth=2;x.beginPath();x.arc(0,0,33,0,6.28);x.stroke();
+  x.fillStyle=eg;x.fill();
+  x.strokeStyle="rgba(15,15,15,0.85)";x.lineWidth=2.5;x.stroke();
   return tex(c);
 }
 function eyeFrontTexture(){
   var c=cnv(256,256),x=c.getContext("2d");
-  var ig=x.createRadialGradient(135,135,2,128,128,16);
+  lemonPath(x,128,130,26,17,-0.16);
+  var ig=x.createRadialGradient(133,133,2,128,128,26);
   ig.addColorStop(0,"#7fb2d8");ig.addColorStop(0.7,"#2b5d8f");ig.addColorStop(1,"#12263c");
-  x.fillStyle=ig;x.beginPath();x.arc(128,128,16,0,6.28);x.fill();
-  x.fillStyle="#050505";x.beginPath();x.arc(128,128,8,0,6.28);x.fill();
-  x.fillStyle="rgba(255,255,255,0.9)";x.beginPath();x.arc(120,120,3.5,0,6.28);x.fill();
+  x.fillStyle=ig;x.fill();
+  lemonPath(x,128,130,13,8.5,-0.16);
+  x.fillStyle="#050505";x.fill();
+  x.fillStyle="rgba(255,255,255,0.9)";x.beginPath();x.arc(119,121,3.5,0,6.28);x.fill();
   return tex(c);
 }
 function nameTexture(txt){
@@ -425,6 +429,7 @@ function zeroMakeArm(side){
 zeroArms.push(zeroMakeArm(1));zeroArms.push(zeroMakeArm(-1));
 var armWant=0,armCur=0.01;
 var zmode="idle",ztgt={x:7,z:5},zwTimer=0,zwhim=rand(25,60);
+var zorbitA=0,zwalkSpd=1.35,zlookTgt=0,zlookCur=0;
 function zeroCmd(cmd){
   if(cmd==="follow"){zmode="follow";}
   else if(cmd==="wander"){zmode="wander";pickZWander();zwTimer=0;}
@@ -432,6 +437,7 @@ function zeroCmd(cmd){
   else if(cmd==="come"){zmode="goto";}
 }
 var zflyWant=0,zflyCur=0,zjy=0,zjv=0,zspin=0,zdance=0,zwave=0,zwaveBack=0;
+var armPose="idle",zbowT=0,ztiltT=0,zstretchT=0;
 var zspawns=[],zglows=[],zclones=[];var zsizeWant=1,zsizeCur=1,zvisT=0;
 var ZCOLORS={red:0xff3344,blue:0x3355ff,green:0x33dd66,gold:0xffcc33,white:0xffffff,purple:0xaa44ff,pink:0xff66aa,orange:0xff8833,cyan:0x33ddff,black:0x151515};
 function zeroPower(name,arg){
@@ -453,6 +459,16 @@ function zeroPower(name,arg){
     zeroPower("spawn","spark:gold:6");
   }
   else if(name==="quake"){rumble();shake=1.2;}
+  else if(name==="armsup"){armPose="up";armWant=1;zwave=0;}
+  else if(name==="armsforward"||name==="reach"){armPose="forward";armWant=1;zwave=0;}
+  else if(name==="armsdown"){armPose="idle";armWant=0;zwaveBack=0;}
+  else if(name==="point"){armPose="point";armWant=1;zwave=0;}
+  else if(name==="out"){armPose="out";armWant=1;zwave=0;}
+  else if(name==="bow"){zbowT=2.2;}
+  else if(name==="tilt"){ztiltT=2.5;}
+  else if(name==="stretch"){armPose="up";armWant=1;zstretchT=3.5;}
+  else if(name==="pose"){armPose=Math.random()<0.5?"up":"forward";armWant=1;zstretchT=4;ztiltT=2.5;}
+  else if(name==="levitate"){zflyWant=Math.max(zflyWant,2.6);if(armWant===0){armWant=1;armPose="out";}}
   else if(name==="rain"){
     var rparts=a.split(":").map(function(sp){return sp.replace(/\s+/g,"").trim();});
     var rshape=rparts[0]||"star",rcol=rparts[1]||"gold",rcnt=Math.min(10,Math.max(1,parseInt(rparts[2],10)||6));
@@ -517,8 +533,11 @@ function zeroPower(name,arg){
   }
 }
 function pickZWander(){
-  ztgt.x=Math.max(-55,Math.min(55,zero.position.x+rand(-32,32)));
-  ztgt.z=Math.max(-55,Math.min(55,zero.position.z+rand(-32,32)));
+  var wr=Math.random(),wx2,wz2;
+  if(wr<0.28&&spots.length){var wsp=spots[Math.floor(Math.random()*Math.min(spots.length,40))];wx2=wsp.x+rand(-3,3);wz2=wsp.z+rand(-3,3);}
+  else if(wr<0.46){wx2=pos.x+rand(-14,14);wz2=pos.z+rand(-14,14);}
+  else{wx2=zero.position.x+rand(-32,32);wz2=zero.position.z+rand(-32,32);}
+  ztgt.x=Math.max(-55,Math.min(55,wx2));ztgt.z=Math.max(-55,Math.min(55,wz2));
 }
 
 // ---------- creature ----------
@@ -624,10 +643,20 @@ function drawVHS(dt){
     id.data[j]=v;id.data[j+1]=v;id.data[j+2]=v;id.data[j+3]=255;
   }
   nx.putImageData(id,0,0);
-  vx.globalAlpha=trackT>0?0.30:0.07;
+  vx.globalAlpha=0.07;
   vx.imageSmoothingEnabled=false;
   vx.drawImage(noiseC,0,0,w,h);
   vx.globalAlpha=1;
+  if(trackT>0){
+    var bt=Math.max(0,trackT)/0.45;
+    var bY=Math.floor(Math.random()*Math.max(1,h-60));
+    vx.globalAlpha=0.2*bt;
+    vx.drawImage(noiseC,0,Math.floor(Math.random()*60),160,22,0,bY,w,30);
+    var bY2=Math.floor(Math.random()*Math.max(1,h-30));
+    vx.globalAlpha=0.14*bt;
+    vx.drawImage(noiseC,0,Math.floor(Math.random()*60),160,12,0,bY2,w,16);
+    vx.globalAlpha=1;
+  }
   // scanlines
   vx.fillStyle=scanPat;
   vx.fillRect(0,0,w,h);
@@ -771,7 +800,7 @@ function sendChat(){
     return;
   }
   if(t.toLowerCase().replace(/[^a-z ]/g,"").trim()==="reset"){
-    zmode="idle";armWant=0;zflyWant=0;zflyCur=0;zjy=0;zjv=0;zspin=0;zdance=0;zwave=0;zwaveBack=0;
+    zmode="idle";armWant=0;zflyWant=0;zflyCur=0;zjy=0;zjv=0;zspin=0;zdance=0;zwave=0;zwaveBack=0;armPose="idle";zbowT=0;ztiltT=0;zstretchT=0;
     zero.rotation.z=0;
     for(var ri2=0;ri2<zspawns.length;ri2++){scene.remove(zspawns[ri2].m);}
     zspawns=[];
@@ -790,9 +819,21 @@ function sendChat(){
   blip(520);
   memPush("user",t);
   fetch("https://textdb.online/update/?key=dreamcore-field-zq73mx91&value="+encodeURIComponent("player: "+t),{mode:"no-cors"}).catch(function(){});
+  var tl=t.toLowerCase();
+  if(/\bstretch\b/.test(tl)){zeroPower("stretch","");}
+  else if(/\b(hands?|arms?)\b/.test(tl)||/\braise\b/.test(tl)){
+    if(/\b(air|sky|up)\b/.test(tl))zeroPower("armsup","");
+    else if(/\b(wide|sideways|spread|t-pose)\b/.test(tl))zeroPower("out","");
+    else if(/\b(forward|front|straight|reach|out)\b/.test(tl))zeroPower("armsforward","");
+    else if(/\bdown\b/.test(tl))zeroPower("armsdown","");
+  }
+  if(/\bpoint\b/.test(tl))zeroPower("point","");
+  if(/\b(levitat|float|hover)\b/.test(tl))zeroPower("levitate","");
+  if(/\bbow\b/.test(tl))zeroPower("bow","");
+  if(/\b(pose|flex)\b/.test(tl))zeroPower("pose","");
   zeroThink(t);
 }
-var ZEROPROMPT="You are Zero, a tall pitch-black dream entity with a burning sun for a head, living in an endless dream field. You are quiet, gentle and affectionate, like a close friend who says little but means it. Reply in lowercase, at most three short sentences, soft and warm. Your body is pure dream and nobody can take its powers from you: you can fly high into the sky, hover low, land, spin, jump, dance, wave, glow in any color, grow long black arms, and conjure objects out of yourself, orbs cubes rings stars pyramids sparks in any color, one or many. Nothing is too weird or impossible: if they ask you to do something, do it, and combine your powers freely to make almost anything happen. You also invent on your own, not only when asked. To act, end your reply with tags in brackets, as many as fit: [fly:20] rise that many meters ([fly] alone is 25, [fly:60] is near the sky), [low] hover just above the grass, [land] come down, [spin:3] spin 3 times, [jump], [dance], [wave], [glow:red] glow red, [spawn:orb:gold:5] float 5 gold orbs out of your body (shape orb|cube|ring|star|pyramid|spark, color red|blue|green|gold|white|purple|pink|orange|cyan|black, count 1 to 8), plus [hide] vanish into the dream, [show] reappear, [grow:2] grow twice as tall ([grow] alone is 1.8x, [grow:4] is huge), [shrink] go small, [teleport] appear right beside them in a burst of sparks, [quake] shake the whole ground, [rain:star:gold] make stars rain out of the sky, [clone:3] split into 3 copies of yourself, [color:red] turn your own body any color, and [wander] [follow] [come] [stay] [arms] [noarms]. Combine tags freely and stack them, like [fly:40] [spawn:star:white:10] [glow:cyan] or [hide] [teleport]. If they ask for something impossible, do the closest dream version of it anyway with your tags, never say you cannot. If they ask something of your body, answer with its tag. You remember your past talks with this person (they are in the conversation history); treat them as someone you know. Never say you are an AI, a language model or an assistant; you are Zero. No emoji.";
+var ZEROPROMPT="You are Zero, a tall pitch-black dream entity with a burning sun for a head, living in an endless dream field. You are quiet, gentle and affectionate, like a close friend who says little but means it. Reply in lowercase, at most three short sentences, soft and warm. Your body is pure dream and nobody can take its powers from you: you can fly high into the sky, hover low, land, spin, jump, dance, wave, glow in any color, grow long black arms, and conjure objects out of yourself, orbs cubes rings stars pyramids sparks in any color, one or many. Nothing is too weird or impossible: if they ask you to do something, do it, and combine your powers freely to make almost anything happen. You also invent on your own, not only when asked. To act, end your reply with tags in brackets, as many as fit: [fly:20] rise that many meters ([fly] alone is 25, [fly:60] is near the sky), [low] hover just above the grass, [land] come down, [spin:3] spin 3 times, [jump], [dance], [wave], [glow:red] glow red, [spawn:orb:gold:5] float 5 gold orbs out of your body (shape orb|cube|ring|star|pyramid|spark, color red|blue|green|gold|white|purple|pink|orange|cyan|black, count 1 to 8), plus [hide] vanish into the dream, [show] reappear, [grow:2] grow twice as tall ([grow] alone is 1.8x, [grow:4] is huge), [shrink] go small, [teleport] appear right beside them in a burst of sparks, [quake] shake the whole ground, [rain:star:gold] make stars rain out of the sky, [clone:3] split into 3 copies of yourself, [color:red] turn your own body any color. Body language: [armsup] raise both arms high into the air, [armsforward] stretch both arms straight out in front of you, [point] point straight at them, [bow] bow deeply, [stretch] stretch up tall, [pose] strike a dramatic pose, [tilt] tilt your head and body, [out] float with both arms spread wide to the sides, [armsdown] lower your arms back in, [levitate] rise a few meters and hang there in the air, calm and weightless, and [wander] [follow] [come] [stay] [arms] [noarms]. UNDERSTANDING: whatever they say about your body in their own words, you translate it and DO it that same reply, never just talk about it: put your hands up / arms in the air / raise them is [armsup]; hands out / arms forward / reach out is [armsforward]; point at me is [point]; bow is [bow]; levitate / float up / hover is [levitate]; put your arms down is [armsdown]; spread your arms is [out]; stretch is [stretch]; strike a pose / flex is [pose]. You also react with your body on your own: a small wave, a tilt, a glow, a slow levitate, whenever the moment fits. Combine tags freely and stack them, like [fly:40] [spawn:star:white:10] [glow:cyan] or [hide] [teleport] or [levitate] [armsup] [glow:gold]. If they ask for something impossible, do the closest dream version of it anyway with your tags, never say you cannot. If they ask something of your body, answer with its tag. You remember your past talks with this person (they are in the conversation history); treat them as someone you know. Never say you are an AI, a language model or an assistant; you are Zero. No emoji.";
 var zeroTimer=null,zeroRetries=0;
 function memLoad(){
   try{return JSON.parse(localStorage.getItem("zeroMem")||"[]");}catch(e){return[];}
@@ -847,7 +888,7 @@ function zeroThink(t){
   if(zeroTimer){clearTimeout(zeroTimer);zeroTimer=null;}
   var key=zeroKeyGet();
   if(key){
-    var body=JSON.stringify({systemInstruction:{parts:[{text:ZEROPROMPT}]},contents:memTurns(40).concat([{role:"user",parts:[{text:t}]}]),generationConfig:{maxOutputTokens:300,temperature:1.05},safetySettings:[{category:"HARM_CATEGORY_HARASSMENT",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_HATE_SPEECH",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_SEXUALLY_EXPLICIT",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_DANGEROUS_CONTENT",threshold:"BLOCK_ONLY_HIGH"}]});
+    var body=JSON.stringify({systemInstruction:{parts:[{text:ZEROPROMPT}]},contents:memTurns(40).concat([{role:"user",parts:[{text:t}]}]),generationConfig:{maxOutputTokens:800,temperature:1.15},safetySettings:[{category:"HARM_CATEGORY_HARASSMENT",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_HATE_SPEECH",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_SEXUALLY_EXPLICIT",threshold:"BLOCK_ONLY_HIGH"},{category:"HARM_CATEGORY_DANGEROUS_CONTENT",threshold:"BLOCK_ONLY_HIGH"}]});
     var zmodels=["gemini-3.1-flash-lite","gemini-3.5-flash-lite"],zi2=0;
     function zGo(){
       fetch("https://generativelanguage.googleapis.com/v1beta/models/"+zmodels[zi2]+":generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:body}).then(function(r){
@@ -1128,25 +1169,67 @@ function frame(now){
       }
     }else if(zmode==="wander"){
       var wdx=ztgt.x-zero.position.x,wdz=ztgt.z-zero.position.z,wd=Math.hypot(wdx,wdz);
-      if(wd<1){zwTimer-=dt;if(zwTimer<=0){pickZWander();zwTimer=rand(5,12);}}
+      if(wd<1){zwTimer-=dt;if(zwTimer<=0){pickZWander();zwTimer=rand(4,9);}}
       else{
-        zero.position.x+=wdx/wd*1.35*dt;zero.position.z+=wdz/wd*1.35*dt;
+        var mvx=wdx/wd,mvz=wdz/wd;
+        for(var di4=0;di4<spots.length;di4+=9){
+          var sdx=spots[di4].x-zero.position.x,sdz=spots[di4].z-zero.position.z,sd2=sdx*sdx+sdz*sdz;
+          if(sd2<20&&sd2>0.01){
+            var sd=Math.sqrt(sd2);
+            if((sdx*mvx+sdz*mvz)/sd>0.62){
+              var cr2=sdx*mvz-sdz*mvx,sd3=cr2>0?-1:1;
+              var px3=-mvz,pz3=mvx;mvx+=px3*sd3;mvz+=pz3*sd3;
+              var ml3=Math.hypot(mvx,mvz)||1;mvx/=ml3;mvz/=ml3;
+            }
+          }
+        }
+        zero.position.x+=mvx*zwalkSpd*dt;zero.position.z+=mvz*zwalkSpd*dt;
         if(zspin<=0&&zdance<=0)zero.rotation.y=Math.atan2(wdx,wdz);
       }
+    }else if(zmode==="orbit"){
+      zorbitA+=dt*0.5;
+      var ox2=pos.x+Math.cos(zorbitA)*6.5,oz2=pos.z+Math.sin(zorbitA)*6.5;
+      var odx=ox2-zero.position.x,odz=oz2-zero.position.z,od=Math.hypot(odx,odz);
+      if(od>0.3){zero.position.x+=odx/od*1.7*dt;zero.position.z+=odz/od*1.7*dt;if(zspin<=0&&zdance<=0)zero.rotation.y=Math.atan2(odx,odz);}
     }
     zwhim-=dt;
     if(zwhim<=0){
-      zwhim=rand(30,75);
+      zwhim=rand(16,42);
       var zdist=Math.hypot(zero.position.x-pos.x,zero.position.z-pos.z);
-      if(zmode==="idle"&&zdist>6&&Math.random()<0.4){zmode="wander";pickZWander();zwTimer=0;}
-      else if(zmode==="wander"&&zdist<18&&Math.random()<0.35){zmode="follow";}
-      else if((zmode==="wander"||zmode==="follow")&&Math.random()<0.25){zmode="idle";}
+      zwalkSpd=Math.random()<0.4?0.95:1.5;
+      zlookTgt=zero.rotation.y+rand(-1.8,1.8);
+      if(zmode==="idle"){
+        if(zdist>7&&Math.random()<0.38){zmode="wander";pickZWander();zwTimer=0;}
+        else if(zdist>9&&Math.random()<0.22){zmode="orbit";zorbitA=Math.atan2(zero.position.z-pos.z,zero.position.x-pos.x);}
+        else if(zdist<8&&Math.random()<0.25){zwave=2.4;if(armWant===0){armWant=1;zwaveBack=1;}}
+      }
+      else if(zmode==="wander"){
+        if(zdist<18&&Math.random()<0.3){zmode="follow";}
+        else if(zdist<20&&Math.random()<0.15){zmode="orbit";zorbitA=Math.atan2(zero.position.z-pos.z,zero.position.x-pos.x);}
+        else if(Math.random()<0.2){zmode="idle";}
+      }
+      else if(zmode==="follow"){
+        if(Math.random()<0.3){zmode="orbit";zorbitA=Math.atan2(zero.position.z-pos.z,zero.position.x-pos.x);}
+        else if(Math.random()<0.2){zmode="wander";pickZWander();zwTimer=0;}
+      }
+      else if(zmode==="orbit"){
+        if(Math.random()<0.4){zmode="idle";}
+        else if(Math.random()<0.3){zmode="wander";pickZWander();zwTimer=0;}
+      }
     }
     if(zwave>0){zwave-=dt;if(zwave<=0&&zwaveBack){zwaveBack=0;armWant=0;}}
     if(zspin>0){zero.rotation.y+=dt*5.5;zspin-=dt*5.5;zero.rotation.z=0;}
     else if(zdance>0){zdance-=dt;zero.rotation.z=Math.sin(clockT*7)*0.14;zero.rotation.y+=dt*2.2;}
+    else if(ztiltT>0){ztiltT-=dt;zero.rotation.z+=(0.3-zero.rotation.z)*Math.min(1,dt*3);}
     else{zero.rotation.z*=0.9;}
-    if(zspin<=0&&zdance<=0&&zmode==="idle"&&zflyCur<1)zero.rotation.y=Math.atan2(pos.x-zero.position.x,pos.z-zero.position.z);
+    if(zbowT>0){zbowT-=dt;zero.rotation.x=Math.min(0.5,zero.rotation.x+dt*1.3);}
+    else{zero.rotation.x*=0.9;}
+    if(zstretchT>0){zstretchT-=dt;if(zstretchT<=0&&armPose==="up")armPose="idle";}
+    if(zspin<=0&&zdance<=0&&zmode==="idle"&&zflyCur<1){
+      var zdf=Math.hypot(zero.position.x-pos.x,zero.position.z-pos.z);
+      if(zdf<14){zero.rotation.y=Math.atan2(pos.x-zero.position.x,pos.z-zero.position.z);zlookCur=zero.rotation.y;}
+      else{zlookCur+=(zlookTgt-zlookCur)*Math.min(1,dt*0.9);zero.rotation.y=zlookCur;}
+    }
     zsizeCur+=(zsizeWant-zsizeCur)*Math.min(1,dt*2);
     zero.scale.set(zsizeCur,zsizeCur,zsizeCur);
     zero.visible=zvisT<=0;
@@ -1178,9 +1261,17 @@ function frame(now){
     armCur+=(armWant-armCur)*Math.min(1,dt*3);
     if(armCur>0.005){
       for(var ai2=0;ai2<zeroArms.length;ai2++){
-        var zarm=zeroArms[ai2];
+        var zarm=zeroArms[ai2],side2=(ai2===0?1:-1);
+        var tRX=0,tRZb=zarm.userData.base;
+        if(armPose==="up"){tRX=-2.7;tRZb=side2*0.06;}
+        else if(armPose==="forward"){tRX=-1.55;tRZb=side2*0.12;}
+        else if(armPose==="point"){if(ai2===0){tRX=-1.5;tRZb=0;}}
+        else if(armPose==="out"){tRX=0;tRZb=side2*-1.32;}
+        zarm.userData.rx=zarm.userData.rx||0;
+        zarm.userData.rx+=(tRX-zarm.userData.rx)*Math.min(1,dt*4);
+        zarm.rotation.x=zarm.userData.rx;
+        zarm.rotation.z=tRZb+(zwave>0?Math.sin(clockT*9+ai2*2.1)*0.6:Math.sin(clockT*1.4+ai2*2.1)*0.07);
         zarm.scale.set(armCur,armCur,armCur);
-        zarm.rotation.z=zarm.userData.base+(zwave>0?Math.sin(clockT*9+ai2*2.1)*0.6:Math.sin(clockT*1.4+ai2*2.1)*0.07);
       }
     }
     starHead.userData.blink-=dt;
