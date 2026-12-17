@@ -58,7 +58,7 @@ dive past 300 m and something enormous wakes up
 <div id="cross"></div>
 <div id="msg"></div>
 <div id="badges"></div>
-<div id="hint">WASD swim &middot; S boost &middot; Space up &middot; Shift down &middot; E eat &middot; C sit &middot; F light &middot; G god &middot; L warp &middot; 6 leviathan form &middot; 7 leg grab &middot; 8 sea bunny &middot; 9 josefina &middot; 0 cutscene &middot; 3 joe rod &middot; P the sad one &middot; Q your nudi</div>
+<div id="hint">WASD swim &middot; S boost &middot; Space up &middot; Shift down &middot; E eat &middot; C sit &middot; F light &middot; G god &middot; L warp &middot; 6 leviathan form &middot; 7 leg grab &middot; 8 sea bunny &middot; 9 josefina &middot; 0 cutscene &middot; 3 joe rod &middot; J joe on/off &middot; P the sad one &middot; Q your nudi</div>
 <div id="redflash"></div><div id="venomfx"></div>
 <div id="flash"></div>
 </div>
@@ -1357,7 +1357,16 @@ addEventListener('keydown',function(e){
  if(e.code==='KeyC'&&P.onLand){P.sit=!P.sit;}
  if(e.code==='KeyF'){flashOn=(flashOn===null)?true:(flashOn?false:null);}
  if(e.code==='KeyJ'){
-  if(JOE)msg('joe is already swimming beside you',2.5);
+  if(CUT.on)msg('one scene at a time',2.5);
+  else if(JOE){
+   for(var joPi=POOPS.length-1;joPi>=0;joPi--)scene.remove(POOPS[joPi].m);
+   POOPS.length=0;
+   for(var joWi=WBURSTS.length-1;joWi>=0;joWi--)scene.remove(WBURSTS[joWi].m);
+   WBURSTS.length=0;
+   scene.remove(JOE.g);if(JOE.rod)scene.remove(JOE.rod);JOE=null;
+   if(JF){scene.remove(JF.g);if(JF.rod)scene.remove(JF.rod);JF=null;msg('joe dips out. josefina follows him. press J to bring joe back',4);}
+   else msg('joe dips out. press J to bring him back',3);
+  }
   else{makeJoe();msg('joe the nudibranch joins you. he follows wherever you swim',3.5);sfx.god();}
  }
  if(e.code==='KeyE')tryEat();
