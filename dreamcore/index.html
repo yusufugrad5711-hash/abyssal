@@ -791,6 +791,7 @@ function zeroPoll(t){
 // ---------- input ----------
 D.addEventListener("keydown",function(e){
   var k=e.key.toLowerCase();
+  if(k==="w"||k==="a"||k==="s"||k==="d"||k==="shift"){keys[k]=true;}
   if(chatOpen){
     if(k==="escape"){closeChat();}
     return;
@@ -828,15 +829,12 @@ D.addEventListener("keydown",function(e){
     blip(muted?300:700);
   }
   if(k==="e"&&!e.repeat){
-    var dzz=Math.hypot(zero.position.x-pos.x,zero.position.z-pos.z);
-    if(dzz<6){
-      if(chatOpen)closeChat();else openChat();
-    }
+    if(chatOpen)closeChat();else openChat();
   }
 });
 D.addEventListener("keyup",function(e){keys[e.key.toLowerCase()]=false;});
 D.addEventListener("mousemove",function(e){
-  if(!locked||chatOpen)return;
+  if(!locked)return;
   yaw-=e.movementX*0.0022;
   pitch=clamp(pitch-e.movementY*0.0022,-1.4,1.4);
 });
@@ -864,6 +862,8 @@ W.startGame=startGame;
 el("start").addEventListener("pointerdown",function(e){e.preventDefault();startGame();});
 el("start").addEventListener("click",startGame);
 chatIn.addEventListener("keydown",function(e){
+  var kk=e.key.toLowerCase();
+  if(kk==="w"||kk==="a"||kk==="s"||kk==="d"||kk==="shift"){keys[kk]=true;}
   if(e.key==="Enter"){sendChat();}
   if(e.key==="Escape"||(e.key.toLowerCase()==="e"&&chatIn.value==="")){closeChat();return;}
   e.stopPropagation();
