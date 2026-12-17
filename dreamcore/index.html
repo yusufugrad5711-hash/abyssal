@@ -1348,6 +1348,11 @@ W.addEventListener("resize",function(){
   sizeVHS();
 });
 })();
+
+// dev: #dreamtest grows legs + stands beside you for a close look
+if(location.hash.indexOf("dreamtest")>=0){
+  setTimeout(function(){zeroPower("legs","");zwhim=9999;zmode="idle";zeroPower("teleport","");},2600);
+}
 </script>
 </body>
 </html>
