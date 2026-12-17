@@ -984,7 +984,7 @@ function startAudio(){
     d3.connect(d2Gain);d2Gain.connect(AC.destination);d3.start();
     if(!bgm){
       try{
-        bgm=new Audio("d2s1_bgm.mp3");bgm.loop=true;bgm.volume=0.38;
+        bgm=new Audio("d2s1_bgm.mp3");bgm.loop=true;bgm.volume=0.6;
         var p=bgm.play();if(p&&p.catch)p.catch(function(){});
       }catch(e2){}
     }else{try{bgm.play();}catch(e2){}}
@@ -1357,7 +1357,7 @@ function zeroPoll(t){
     var txt=(j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||"";
     if(!zeroDone(txt))throw 0;
   }).catch(function(st){
-    if(st===402&&zeroRetries<2){
+    if((st===402||st===400)&&zeroRetries<2){
       zeroRetries++;
       zeroTimer=setTimeout(function(){zeroTimer=null;zeroPoll(t);},47000);
     }
