@@ -1662,12 +1662,13 @@ W.addEventListener("resize",function(){
   renderer.setSize(W.innerWidth,W.innerHeight);
   sizeVHS();
 });
-})();
-
-// dev: #dreamtest grows legs + stands beside you for a close look
-if(location.hash.indexOf("dreamtest")>=0){
+// dev hooks (inside the closure so they reach the game)
+if(location.hash.indexOf("dreammac")>=0){
+  setTimeout(function(){zeroPower("teleport","");setTimeout(function(){startMacarena();},1200);},3000);
+}else if(location.hash.indexOf("dreamtest")>=0){
   setTimeout(function(){zeroPower("legs","");zwhim=9999;zmode="idle";zeroPower("teleport","");},2600);
 }
+})();
 </script>
 </body>
 </html>
