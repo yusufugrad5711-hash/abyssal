@@ -157,7 +157,7 @@ function eyeballTexture(){
 function qTexture(){
   var c=cnv(128,128),x=c.getContext("2d");
   x.font="bold 100px Arial";x.textAlign="center";x.textBaseline="middle";
-  x.fillStyle="#c41e2a";x.fillText("?",64,70);
+  x.fillStyle="#5a0d12";x.fillText("?",64,70);
   return tex(c);
 }
 function starHeadTexture(){
@@ -253,65 +253,79 @@ for(i=0;i<12;i++){
   skyGroup.add(e);eyeballs.push(e);
 }
 
-// doors
-var dTex=doorTexture();
-var DOORS=1400;
-var doorGeo=new THREE.BoxGeometry(1.6,3.3,0.18);
-var inst=new THREE.InstancedMesh(doorGeo,new THREE.MeshLambertMaterial({map:dTex}),DOORS);
-var dummy=new THREE.Object3D();
-var placed=0, guard=0;
-while(placed<DOORS && guard<5000){
-  guard++;
-  var dx=rand(-1400,1400),dz=rand(-1400,1400);
-  if(Math.sqrt(dx*dx+dz*dz)<18)continue;
-  dummy.position.set(dx,hgt(dx,dz)+1.65,dz);
-  dummy.rotation.set(rand(-0.06,0.06),rand(0,Math.PI*2),rand(-0.06,0.06));
-  dummy.updateMatrix();
-  inst.setMatrixAt(placed,dummy.matrix);
-  placed++;
-}
-inst.instanceMatrix.needsUpdate=true;
-scene.add(inst);
-
-// open doors
-var openDoors=[];
-for(i=0;i<50;i++){
-  var m=new THREE.Mesh(doorGeo,new THREE.MeshLambertMaterial({map:dTex}));
-  var ox=rand(-1200,1200),oz=rand(-1200,1200);
-  if(Math.sqrt(ox*ox+oz*oz)<20)continue;
-  m.position.set(ox,hgt(ox,oz)+1.65,oz);
-  m.rotation.set(rand(-0.05,0.05),rand(0,6.28),rand(-0.05,0.05));
-  scene.add(m);openDoors.push(m);
-}
-
-// shattered doors
-var shardMat=new THREE.MeshLambertMaterial({color:0xe9e6df});
-var postMat=new THREE.MeshLambertMaterial({color:0xdad6cc});
+// doors: ajar dark-doorway doors with a floating ?, everywhere, facing the spawn point
+var whiteMat=new THREE.MeshLambertMaterial({color:0xe9e6df});
 var voidMat=new THREE.MeshBasicMaterial({color:0x050505});
+var postGeo=new THREE.BoxGeometry(0.2,3.3,0.22);
+var lintelGeo=new THREE.BoxGeometry(1.9,0.2,0.22);
+var voidGeo=new THREE.PlaneGeometry(1.6,3.2);
+var leafGeo=new THREE.BoxGeometry(1.55,3.25,0.14);
 var qTex=qTexture();
-var shattered=[];
-for(i=0;i<35;i++){
-  var g=new THREE.Group();
-  var sx=rand(-1200,1200),sz=rand(-1200,1200);
-  if(Math.sqrt(sx*sx+sz*sz)<25)continue;
-  var sy=hgt(sx,sz);
-  g.position.set(sx,sy,sz);
-  var l=new THREE.Mesh(new THREE.BoxGeometry(0.2,3.3,0.22),postMat);l.position.set(-0.8,1.65,0);
-  var r=new THREE.Mesh(new THREE.BoxGeometry(0.2,3.3,0.22),postMat);r.position.set(0.8,1.65,0);
-  var t=new THREE.Mesh(new THREE.BoxGeometry(1.8,0.2,0.22),postMat);t.position.set(0,3.3,0);
-  var voidP=new THREE.Mesh(new THREE.PlaneGeometry(1.6,3.2),voidMat);voidP.position.set(0,1.6,0.02);
-  var q=new THREE.Sprite(new THREE.SpriteMaterial({map:qTex,transparent:true}));
-  q.position.set(0,1.8,0.14);q.scale.set(1.1,1.1,1);
-  g.add(l);g.add(r);g.add(t);g.add(voidP);g.add(q);
-  for(var s2=0;s2<9;s2++){
-    var sh=new THREE.Mesh(new THREE.BoxGeometry(rand(0.15,0.6),rand(0.25,0.9),0.05),shardMat);
-    sh.position.set(rand(-2.2,2.2),rand(0.03,0.4),rand(-1.8,1.8));
-    sh.rotation.set(rand(-1,1),rand(0,6.28),rand(-1,1));
-    g.add(sh);
-  }
-  g.rotation.y=rand(0,6.28);
-  scene.add(g);shattered.push(g);
+var N_AJAR=100,N_SHAT=25;
+var instPost=new THREE.InstancedMesh(postGeo,whiteMat,(N_AJAR+N_SHAT)*2);
+var instLintel=new THREE.InstancedMesh(lintelGeo,whiteMat,N_AJAR+N_SHAT);
+var instVoid=new THREE.InstancedMesh(voidGeo,voidMat,N_AJAR+N_SHAT);
+var instLeaf=new THREE.InstancedMesh(leafGeo,whiteMat,N_AJAR);
+var instShard=new THREE.InstancedMesh(new THREE.BoxGeometry(0.3,0.6,0.06),whiteMat,N_SHAT*5);
+var dummy=new THREE.Object3D();
+var spots=[];
+var tries=0;
+while(spots.length<N_AJAR+N_SHAT&&tries<9000){
+  tries++;
+  var dx2=rand(-1400,1400),dz2=rand(-1400,1400);
+  if(Math.sqrt(dx2*dx2+dz2*dz2)<16)continue;
+  spots.push({x:dx2,z:dz2,sh:spots.length>=N_AJAR});
 }
+var pi2=0,li2=0,vi2=0,le=0,shc=0;
+for(var si2=0;si2<spots.length;si2++){
+  var sp=spots[si2];
+  var yawD=Math.atan2(-sp.x,-sp.z);
+  var cy=Math.cos(yawD),sy=Math.sin(yawD);
+  var gy=hgt(sp.x,sp.z);
+  for(var side=-1;side<=1;side+=2){
+    dummy.position.set(sp.x+side*0.85*cy,gy+1.65,sp.z-side*0.85*sy);
+    dummy.rotation.set(0,yawD,0);
+    dummy.updateMatrix();
+    instPost.setMatrixAt(pi2++,dummy.matrix);
+  }
+  dummy.position.set(sp.x,gy+3.3,sp.z);
+  dummy.rotation.set(0,yawD,0);
+  dummy.updateMatrix();
+  instLintel.setMatrixAt(li2++,dummy.matrix);
+  dummy.position.set(sp.x+0.02*sy,gy+1.6,sp.z+0.02*cy);
+  dummy.rotation.set(0,yawD,0);
+  dummy.updateMatrix();
+  instVoid.setMatrixAt(vi2++,dummy.matrix);
+  var qs=new THREE.Sprite(new THREE.SpriteMaterial({map:qTex,transparent:true}));
+  qs.position.set(sp.x+0.2*sy,gy+1.9,sp.z+0.2*cy);
+  qs.scale.set(1.1,1.1,1);
+  scene.add(qs);
+  if(!sp.sh){
+    var tOp=rand(0.9,1.5);
+    var hx2=-0.85,hz2=0.06;
+    var hxw=sp.x+hx2*cy+hz2*sy;
+    var hzw=sp.z-hx2*sy+hz2*cy;
+    var lo=0.775;
+    dummy.position.set(hxw+lo*Math.cos(yawD-tOp),gy+1.65,hzw-lo*Math.sin(yawD-tOp));
+    dummy.rotation.set(0,yawD-tOp,0);
+    dummy.updateMatrix();
+    instLeaf.setMatrixAt(le++,dummy.matrix);
+  }else{
+    for(var k2=0;k2<5;k2++){
+      dummy.position.set(sp.x+rand(-2.4,2.4),gy+rand(0.1,0.5),sp.z+rand(-2.4,2.4));
+      dummy.rotation.set(rand(-1.4,1.4),rand(0,6.28),rand(-1.2,1.2));
+      dummy.updateMatrix();
+      instShard.setMatrixAt(shc++,dummy.matrix);
+    }
+  }
+}
+instPost.instanceMatrix.needsUpdate=true;
+instLintel.instanceMatrix.needsUpdate=true;
+instVoid.instanceMatrix.needsUpdate=true;
+instLeaf.instanceMatrix.needsUpdate=true;
+instShard.instanceMatrix.needsUpdate=true;
+scene.add(instPost);scene.add(instLintel);scene.add(instVoid);scene.add(instLeaf);scene.add(instShard);
+
 
 // ---------- Zero ----------
 var zero=new THREE.Group();
