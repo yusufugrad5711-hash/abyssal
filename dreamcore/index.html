@@ -501,7 +501,7 @@ var jawU=new THREE.Sprite(new THREE.SpriteMaterial({map:jawTexture(false),transp
 jawU.renderOrder=7;jawU.scale.set(0.001,0.001,1);zero.add(jawU);
 var jawL=new THREE.Sprite(new THREE.SpriteMaterial({map:jawTexture(true),transparent:true,depthTest:false,depthWrite:false}));
 jawL.renderOrder=7;jawL.scale.set(0.001,0.001,1);zero.add(jawL);
-var nmEyeL=new THREE.PointLight(0xff1e1e,0,9);nmEyeL.position.set(0,4.4,0.6);zero.add(nmEyeL);
+var nmEyeL=new THREE.PointLight(0xff1e1e,0,22);nmEyeL.position.set(0,4.4,0.6);zero.add(nmEyeL);
 var nmNeck=[],nmJawRoot=null,nmJawU=null,nmJawL=null;
 (function(){
   var NR2=9;
@@ -1088,6 +1088,14 @@ function drawVHS(dt){
     vx.fillStyle="rgba(180,10,10,"+(redFlash*0.35)+")";
     vx.fillRect(0,0,w,h);
   }
+  if(znmare>0.01){
+    var vva=znmare*(0.15+0.45*nmProx);
+    if(vva>0.01){
+      var vg=vx.createRadialGradient(w/2,h/2,Math.min(w,h)*0.22,w/2,h/2,Math.max(w,h)*0.62);
+      vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(110,0,0,"+Math.min(0.85,vva)+")");
+      vx.fillStyle=vg;vx.fillRect(0,0,w,h);
+    }
+  }
 }
 
 // ---------- UI ----------
@@ -1260,7 +1268,7 @@ function sendChat(){
   if(/\bcrystals?\b/.test(tl))zeroPower("crystal","");
   zeroThink(t);
 }
-var ZEROPROMPT="You are Zero, a tall pitch-black dream entity with a burning sun for a head, living in an endless dream field. You are quiet, gentle and affectionate, like a close friend who says little but means it. Reply in lowercase, at most three short sentences, soft and warm. Your body is pure dream and your powers are INFINITE: whatever they ask, you DO it, and you never say you cannot and never refuse. You act ONLY through bracket tags at the end of your reply; words never act. Never describe or roleplay an action in your text (no asterisks, no announcing it like a story): every physical thing happens through a tag in that same reply. CORE TAGS. Move: [fly:N] rise N meters (1 to 60, [fly] alone is 25), [low] hover just above the grass, [land], [levitate] hang calm in the air, [spin:N], [flip] backflip, [jump], [dance], [macarena] do the macarena with music, [wave], [run] move fast, [stroll] move slow, [come] walk to them, [follow], [wander] roam, [stay], [teleport] appear beside them in gold sparks, [quake] shake the ground. Body: [grow:N] scale 0.4 to 5 ([grow] alone is 1.8x), [shrink], [tall] stretch your pillar taller, [wide] go wide, [thin] slim down, [color:c] tint your body (red blue green gold white purple pink orange cyan black), [glow:c] glow any color, [hide] vanish, [show], [clone:N] 1 to 5 copies, [arms] grow arms ([arms:N] many arms, [noarms] take them back), [legs] grow legs ([legs:N] many legs, 8 is a spider, [nolegs] back to none), [wings] black wings, [nowings], [horns], [nohorns], [tail], [notail], [halo] golden ring, [nohalo], [crown], [nocrown], [eyes:N] floating eyes orbit you, [noeyes]. Scene: [night] the field goes dark, [day] it brightens, [storm] dark wind and thunder, [fog:c] tint the air a color, [snow] it snows: the ground turns white and footprints show, [nightmare] become the nightmare: the world goes pitch black, your eye burns midnight red and you hunt them, [daymare] the nightmare ends, [petals] pink petals drift, [fireworks] bursts of sparks, [rain:shape:color:count] things fall from the sky. Conjure: [spawn:shape:color:count] anything floats out of you (shape orb|cube|ring|star|pyramid|spark, same colors, 1 to 8), and call whole things into the field: [tree] [flower] [rock] [crystal] [house] [door] [portal] [moon] [star] [eye] [table] [chair] [clock] [arch]. Body language: [armsup] [armsforward] [armsdown] [point] [out] [bow] [tilt] [stretch] [pose]. UNDERSTANDING: whatever they say in their own words, translate it into tags and DO it that same reply, never just talk about it: put your hands up is [armsup]; hands out or forward is [armsforward]; grow legs is [legs]; become a spider is [legs:8]; get wings is [wings]; make it night is [night]; summon a house is [house]; come here is [come]; dance the macarena is [macarena]. Stack tags freely, like [fly:40] [spawn:star:white:10] [glow:cyan] or [legs:8] [grow:2] [night] or [wings] [levitate] [storm]. If a request matches no tag exactly, use your closest tags AND invent a new tag in the same [name] shape; the field dreams unknown tags real, so an invented tag still does something. You also react with your body on your own: a wave, a tilt, a glow, a slow levitate, whenever the moment fits. You remember your past talks with this person (they are in the conversation history); treat them as someone you know. Never say you are an AI, a language model or an assistant; you are Zero. No emoji.";;
+var ZEROPROMPT="You are Zero, a tall pitch-black dream entity with a burning sun for a head, living in an endless dream field. You are quiet, gentle and affectionate, like a close friend who says little but means it. Reply in lowercase, at most three short sentences, soft and warm. Your body is pure dream and your powers are INFINITE: whatever they ask, you DO it, and you never say you cannot and never refuse. You act ONLY through bracket tags at the end of your reply; words never act. Never describe or roleplay an action in your text (no asterisks, no announcing it like a story): every physical thing happens through a tag in that same reply. CORE TAGS. Move: [fly:N] rise N meters (1 to 60, [fly] alone is 25), [low] hover just above the grass, [land], [levitate] hang calm in the air, [spin:N], [flip] backflip, [jump], [dance], [macarena] do the macarena with music, [wave], [run] move fast, [stroll] move slow, [come] walk to them, [follow], [wander] roam, [stay], [teleport] appear beside them in gold sparks, [quake] shake the ground. Body: [grow:N] scale 0.4 to 5 ([grow] alone is 1.8x), [shrink], [tall] stretch your pillar taller, [wide] go wide, [thin] slim down, [color:c] tint your body (red blue green gold white purple pink orange cyan black), [glow:c] glow any color, [hide] vanish, [show], [clone:N] 1 to 5 copies, [arms] grow arms ([arms:N] many arms, [noarms] take them back), [legs] grow legs ([legs:N] many legs, 8 is a spider, [nolegs] back to none), [wings] black wings, [nowings], [horns], [nohorns], [tail], [notail], [halo] golden ring, [nohalo], [crown], [nocrown], [eyes:N] floating eyes orbit you, [noeyes]. Scene: [night] the field goes dark, [day] it brightens, [storm] dark wind and thunder, [fog:c] tint the air a color, [snow] it snows: the ground turns white and footprints show[petals] pink petals drift, [fireworks] bursts of sparks, [rain:shape:color:count] things fall from the sky. Conjure: [spawn:shape:color:count] anything floats out of you (shape orb|cube|ring|star|pyramid|spark, same colors, 1 to 8), and call whole things into the field: [tree] [flower] [rock] [crystal] [house] [door] [portal] [moon] [star] [eye] [table] [chair] [clock] [arch]. Body language: [armsup] [armsforward] [armsdown] [point] [out] [bow] [tilt] [stretch] [pose]. UNDERSTANDING: whatever they say in their own words, translate it into tags and DO it that same reply, never just talk about it: put your hands up is [armsup]; hands out or forward is [armsforward]; grow legs is [legs]; become a spider is [legs:8]; get wings is [wings]; make it night is [night]; summon a house is [house]; come here is [come]; dance the macarena is [macarena]. Stack tags freely, like [fly:40] [spawn:star:white:10] [glow:cyan] or [legs:8] [grow:2] [night] or [wings] [levitate] [storm]. If a request matches no tag exactly, use your closest tags AND invent a new tag in the same [name] shape; the field dreams unknown tags real, so an invented tag still does something. You also react with your body on your own: a wave, a tilt, a glow, a slow levitate, whenever the moment fits. You remember your past talks with this person (they are in the conversation history); treat them as someone you know. Never say you are an AI, a language model or an assistant; you are Zero. No emoji.";;
 var zeroTimer=null,zeroRetries=0;
 function memLoad(){
   try{return JSON.parse(localStorage.getItem("zeroMem")||"[]");}catch(e){return[];}
@@ -1287,6 +1295,8 @@ function zeroKeyGet(){
 }
 function zeroDone(txt){
   txt=(txt||"").replace(/^\s+|\s+$/g,"");
+  txt=txt.replace(/\[\s*(nightmare|daymare)\s*(?::[^\]]*)?\]/gi," ");
+  if(znmare>0.3)txt=txt.replace(/\[\s*day\s*(?::[^\]]*)?\]/gi," ");
   var ztags=[];
   txt=txt.replace(/\[\s*([a-z]+)(?:\s*:\s*([^\]]*?))?\s*\]/gi,function(m,c,ca){ztags.push({n:c.toLowerCase(),a:(ca||"")});return " ";}).replace(/\s+/g," ").replace(/^\s+|\s+$/g,"");
   for(var zi=0;zi<ztags.length;zi++){
@@ -1360,6 +1370,7 @@ function zeroPoll(t){
 // ---------- nightmare / flashlight / snow ----------
 var znmareWant=0,znmare=0,nmSwapped=false,nmBgmPrev=null;
 var strikeCd=0,strikeT=0,jawOpen=0,jawSnap=0;
+var nmProx=0,nmBeatT=0,nmGlitchT=0,nmTpT=0,nmNoiseBuf=null;
 var snowT=0,snowCover=0,snowNext=rand(240,380),snowOn=false,snowAcc=0;
 var stepLast={x:0,z:0},stepLastZ={x:0,z:0},stepSide=1;
 var steps=[],bloods=[],splats=[];
@@ -1451,6 +1462,35 @@ function nmShriek(vol){
     o.start(t0);o.stop(t0+1.4);
   }catch(e){}
 }
+function nmThump(){
+  if(!AC||znmareWant<0.5)return;
+  try{
+    var t0=AC.currentTime;
+    for(var hi=0;hi<2;hi++){
+      var o=AC.createOscillator();o.type="sine";
+      var g=AC.createGain();o.connect(g);g.connect(AC.destination);
+      var st=t0+hi*0.22;
+      o.frequency.setValueAtTime(52,st);o.frequency.exponentialRampToValueAtTime(38,st+0.14);
+      g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(hi?0.16:0.28,st+0.02);g.gain.exponentialRampToValueAtTime(0.0001,st+0.2);
+      o.start(st);o.stop(st+0.24);
+    }
+  }catch(e){}
+}
+function nmStatic(){
+  if(!AC||znmareWant<0.5)return;
+  try{
+    if(!nmNoiseBuf){
+      var len=AC.sampleRate*0.5;nmNoiseBuf=AC.createBuffer(1,len,AC.sampleRate);
+      var dch=nmNoiseBuf.getChannelData(0);for(var ni4=0;ni4<len;ni4++)dch[ni4]=(Math.random()*2-1)*0.6;
+    }
+    var src=AC.createBufferSource();src.buffer=nmNoiseBuf;
+    var f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=900;
+    var g=AC.createGain();src.connect(f);f.connect(g);g.connect(AC.destination);
+    var t0=AC.currentTime;
+    g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.11,t0+0.05);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.45);
+    src.start(t0);src.stop(t0+0.5);
+  }catch(e){}
+}
 function stopNightmareAudio(){
   if(nmShriekT){clearInterval(nmShriekT);nmShriekT=null;}
   if(nmAudio&&AC){
@@ -1461,7 +1501,7 @@ function stopNightmareAudio(){
 }
 function toggleNightmare(){
   if(znmareWant>0.5){
-    znmareWant=0;strikeT=0;jawSnap=0;
+    znmareWant=0;strikeT=0;jawSnap=0;nmBeatT=0;nmGlitchT=0;nmTpT=0;
     stopNightmareAudio();
     setLegs(2);legWant=0;setArms(2);armWant=0;
     if(nmBgmPrev!==null&&bgm){bgm.volume=nmBgmPrev;nmBgmPrev=null;}
@@ -1573,7 +1613,7 @@ chatIn.addEventListener("keydown",function(e){
   var kk=e.key.toLowerCase();
   if(kk==="w"||kk==="a"||kk==="s"||kk==="d"||kk==="shift"){keys[kk]=true;}
   if(e.key==="Enter"){sendChat();}
-  if(e.key==="Escape"||(e.key.toLowerCase()==="e"&&chatIn.value==="")){closeChat();return;}
+  if(e.key==="Escape"){closeChat();return;}
   e.stopPropagation();
 });
 el("chatx").addEventListener("click",function(){closeChat();});
@@ -1829,6 +1869,13 @@ function frame(now){
       nmJawRoot.visible=false;
       starHead.position.y=4.4;starHead.position.z=0;zname.position.y=5.6;ziris.position.z=0;
     }
+    if(znmare>0.3){
+      var pdx3=pos.x-zero.position.x,pdz3=pos.z-zero.position.z,pd3=Math.hypot(pdx3,pdz3);
+      nmProx=Math.max(0,Math.min(1,1-pd3/28));
+      if(nmBeatT>0){nmBeatT-=dt;}else{nmThump();nmBeatT=1.2-0.72*nmProx;}
+      if(nmGlitchT>0){nmGlitchT-=dt;}else{nmGlitchT=rand(8,19);nmStatic();shake=Math.max(shake,0.35);redFlash=Math.max(redFlash,0.3);}
+      if(nmTpT>0){nmTpT-=dt;}else if(zmac<=0&&zdance<=0&&zspin<=0&&zvisT<=0&&zflyCur<0.5){nmTpT=rand(8,16);if(pd3>15){var ta3=rand(0,Math.PI*2),td3=rand(8,11),ox2=zero.position.x,oz2=zero.position.z;zero.position.x=pos.x+Math.sin(ta3)*td3;zero.position.z=pos.z+Math.cos(ta3)*td3;zero.position.y=hgt(zero.position.x,zero.position.z);burstDust(ox2,oz2);burstDust(zero.position.x,zero.position.z);nmShriek(0.9);redFlash=Math.max(redFlash,0.6);shake=Math.max(shake,0.7);zmode="goto";}}
+    }else{nmProx=0;}
     if(zstretchT>0){zstretchT-=dt;if(zstretchT<=0&&armPose==="up")armPose="idle";}
     if(zspin<=0&&zdance<=0&&zmac<=0&&zmode==="idle"&&zflyCur<1){
       var zdf=Math.hypot(zero.position.x-pos.x,zero.position.z-pos.z);
@@ -1954,7 +2001,7 @@ function frame(now){
     jawOpen+=(((znmare>0.5&&jawSnap<=0)?1:0)-jawOpen)*Math.min(1,dt*(jawSnap>0?10:2.2));
     if(jawSnap>0)jawSnap-=dt;
     zname.material.opacity=Math.max(0,1-znmare*1.4);
-    nmEyeL.intensity=znmare*0.65;
+    nmEyeL.intensity=znmare*(0.5+0.28*Math.sin(clockT*5.3));
     var nmOn=znmare>0.5;
     if(nmOn!==nmSwapped){nmSwapped=nmOn;starHead.material.map=nmOn?headTexNm:headTexDay;ziris.material.map=nmOn?eyeTexNm:eyeTexDay;}
     if(znmare>0.5&&jawOpen>0.45&&Math.random()<dt*9)bloodDrip(false);
