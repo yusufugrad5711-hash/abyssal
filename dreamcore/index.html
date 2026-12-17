@@ -391,14 +391,14 @@ var zero=new THREE.Group();
 var zeroBody=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.62,3.6,10),new THREE.MeshLambertMaterial({color:0x050505}));
 zeroBody.position.y=1.8;
 var starHead=new THREE.Sprite(new THREE.SpriteMaterial({map:starHeadTexture(),transparent:true}));
-starHead.position.y=4.4;starHead.scale.set(2.8,2.8,1);
+starHead.position.y=5.05;starHead.scale.set(2.8,2.8,1);
 starHead.userData={blink:rand(2,5),blinkT:0};
 var ziris=new THREE.Sprite(new THREE.SpriteMaterial({map:eyeFrontTexture(),transparent:true,depthTest:false,depthWrite:false}));
 ziris.renderOrder=5;ziris.position.y=4.4;ziris.scale.set(2.8,2.8,1);
 zero.add(ziris);
 var eyeT={x:0,y:0},eyeC={x:0,y:0},eyeNext=0;
 var zname=new THREE.Sprite(new THREE.SpriteMaterial({map:nameTexture("ZERO"),transparent:true}));
-zname.position.y=5.6;zname.scale.set(1.6,0.4,1);
+zname.position.y=6.65;zname.scale.set(1.6,0.4,1);
 zero.add(zeroBody);zero.add(starHead);zero.add(zname);
 var zx=7,zz=5;
 zero.position.set(zx,hgt(zx,zz),zz);
@@ -406,11 +406,18 @@ scene.add(zero);
 var zeroArms=[];
 function zeroMakeArm(ax,az){
   var arm=new THREE.Group();
-  var limb=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.21,2.2,10),new THREE.MeshLambertMaterial({color:0x050505}));
-  limb.position.y=-1.1;
+  var up=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.165,1.12,10),new THREE.MeshLambertMaterial({color:0x050505}));
+  up.position.y=-0.56;
+  var elbow=new THREE.Group();
+  var joint=new THREE.Mesh(new THREE.SphereGeometry(0.175,10,8),new THREE.MeshLambertMaterial({color:0x050505}));
+  var fore=new THREE.Mesh(new THREE.CylinderGeometry(0.165,0.21,1.1,10),new THREE.MeshLambertMaterial({color:0x050505}));
+  fore.position.y=-0.55;
   var hand=new THREE.Mesh(new THREE.SphereGeometry(0.26,10,8),new THREE.MeshLambertMaterial({color:0x050505}));
-  hand.position.y=-2.3;
-  arm.add(limb);arm.add(hand);
+  hand.position.y=-1.2;
+  elbow.add(joint);elbow.add(fore);elbow.add(hand);
+  elbow.position.y=-1.12;
+  arm.add(up);arm.add(elbow);
+  arm.userData.elbow=elbow;arm.userData.elx=0;
   arm.position.set(ax,3.15,az);
   arm.rotation.z=(ax>=0?-1:1)*-0.22;
   arm.userData.base=arm.rotation.z;
@@ -454,7 +461,7 @@ function zeroCmd(cmd){
   else if(cmd==="come"){zmode="goto";}
 }
 var zflyWant=0,zflyCur=0,zjy=0,zjv=0,zspin=0,zdance=0,zwave=0,zwaveBack=0;
-var zmac=0,zmacT=0,zmacBack=0,macAudio=null;
+var zmac=0,zmacT=0,zmacBack=0,macAudio=null,macPausedBgm=false;
 var armPose="idle",zbowT=0,ztiltT=0,zstretchT=0;
 var zspawns=[],zglows=[],zclones=[];var zsizeWant=1,zsizeCur=1,zvisT=0;
 function setArms(n){
@@ -642,6 +649,7 @@ function startMacarena(){
   zmac=1;zmacT=0;
   zmacBack=(armWant===0)?1:0;armWant=1;
   zspin=0;zdance=0;
+  if(bgm&&!bgm.paused){macPausedBgm=true;try{bgm.pause();}catch(e){}}
   if(!macAudio){try{macAudio=new Audio("macarena.mp3");macAudio.volume=0.45;macAudio.addEventListener("ended",function(){stopMacarena();});}catch(e){}}
   if(macAudio){try{macAudio.currentTime=0;var mp=macAudio.play();if(mp&&mp.catch)mp.catch(function(){});}catch(e){}}
   addLine("zero","(macarena time)");
@@ -650,6 +658,7 @@ function stopMacarena(){
   zmac=0;zmacT=0;
   if(zmacBack){zmacBack=0;armWant=0;armPose="idle";}
   if(macAudio){try{macAudio.pause();macAudio.currentTime=0;}catch(e){}}
+  if(macPausedBgm){macPausedBgm=false;try{if(bgm)bgm.play();}catch(e){}}
 }
 function zeroPower(name,arg){
   var a=(arg||"").toLowerCase();
@@ -1046,7 +1055,7 @@ function sendChat(){
     return;
   }
   if(t.toLowerCase().replace(/[^a-z ]/g,"").trim()==="reset"){
-    zmode="idle";armWant=0;legWant=0;zflyWant=0;zflyCur=0;zjy=0;zjv=0;zspin=0;zdance=0;zwave=0;zwaveBack=0;armPose="idle";zbowT=0;ztiltT=0;zstretchT=0;zflip=0;zstorm=0;znightWant=0;zfogTint=null;zmac=0;zmacT=0;zmacBack=0;if(macAudio){try{macAudio.pause();}catch(e2){}}zwalkSpd=1.35;zeroBody.scale.set(1,1,1);
+    zmode="idle";armWant=0;legWant=0;zflyWant=0;zflyCur=0;zjy=0;zjv=0;zspin=0;zdance=0;zwave=0;zwaveBack=0;armPose="idle";zbowT=0;ztiltT=0;zstretchT=0;zflip=0;zstorm=0;znightWant=0;zfogTint=null;zmac=0;zmacT=0;zmacBack=0;if(macAudio){try{macAudio.pause();}catch(e2){}}if(macPausedBgm){macPausedBgm=false;try{if(bgm)bgm.play();}catch(e2){}}zwalkSpd=1.35;zeroBody.scale.set(1,1,1);
     for(var pk3 in zparts)zparts[pk3].want=0;
     clearZeyes();
     for(var zp4=0;zp4<zprops.length;zp4++)scene.remove(zprops[zp4].m);
@@ -1547,10 +1556,14 @@ function frame(now){
         else if(armPose==="forward"){tRX=-1.55;tRZb=side2*0.12;}
         else if(armPose==="point"){if(ai2===0){tRX=-1.5;tRZb=0;}}
         else if(armPose==="out"){tRX=0;tRZb=side2*-1.32;}
+        var telX=-0.3;if(zmac>0)telX=-0.85;else if(armPose==="up")telX=-0.45;else if(armPose==="forward")telX=-0.8;else if(armPose==="point")telX=-0.2;else if(armPose==="out")telX=-0.35;
+        if(zwave>0)telX+=Math.sin(clockT*9+ai2*2.1)*0.25;
         zarm.userData.rx=zarm.userData.rx||0;
         zarm.userData.rx+=(tRX-zarm.userData.rx)*Math.min(1,dt*4);
         zarm.rotation.x=zarm.userData.rx;
         zarm.rotation.z=tRZb+(zwave>0?Math.sin(clockT*9+ai2*2.1)*0.6:Math.sin(clockT*1.4+ai2*2.1)*0.07);
+        zarm.userData.elx=(zarm.userData.elx||0)+(telX-(zarm.userData.elx||0))*Math.min(1,dt*4);
+        if(zarm.userData.elbow)zarm.userData.elbow.rotation.x=zarm.userData.elx;
         zarm.scale.set(armCur,armCur,armCur);
       }
     }
