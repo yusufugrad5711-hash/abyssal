@@ -4474,9 +4474,9 @@ function zeroPower(name,arg){
   else if(name==="run"){zwalkSpd=2.7;}
   else if(name==="stroll"){zwalkSpd=0.8;}
   else if(name==="flip"||name==="backflip"){zflip=Math.PI*2;}
-  else if(name==="tall"){zeroBody.scale.y=1.45;}
-  else if(name==="wide"){zeroBody.scale.x=1.5;zeroBody.scale.z=1.5;}
-  else if(name==="thin"){zeroBody.scale.x=0.55;zeroBody.scale.z=0.55;}
+  else if(name==="tall"){zeroBody.scale.y=1.45;if(gurlGrp)gurlGrp.scale.y=1.45;}
+  else if(name==="wide"){zeroBody.scale.x=1.5;zeroBody.scale.z=1.5;if(gurlGrp){gurlGrp.scale.x=1.5;gurlGrp.scale.z=1.5;}}
+  else if(name==="thin"){zeroBody.scale.x=0.55;zeroBody.scale.z=0.55;if(gurlGrp){gurlGrp.scale.x=0.55;gurlGrp.scale.z=0.55;}}
   else if(zparts[name]){zparts[name].want=1;}
   else if(name.length>2&&name.slice(0,2)==="no"&&zparts[name.slice(2)]){zparts[name.slice(2)].want=0;}
   else if(name==="eyes"){spawnZeyes(Math.min(6,Math.max(1,parseInt(a,10)||3)));}
@@ -4882,8 +4882,8 @@ function sendChat(){
   fetch("https://textdb.online/update/?key=dreamcore-field-zq73mx91&value="+encodeURIComponent("player: "+t),{mode:"no-cors"}).catch(function(){});
   var tl=t.toLowerCase();
   if(/\bmacarena\b/.test(tl)){zeroPower("macarena");}
-  if(/\bgirl\b/.test(tl)&&!gurlOn){gurlOn=true;applyGurl();blip(700);addLine("zero","(oh. so it's a girl moment. sun head's off, it's just me, mannequin edition. hehe.)");}
-  if(/\b(boy|normal)\b/.test(tl)&&gurlOn){gurlOn=false;applyGurl();blip(400);addLine("zero","(alright. back to being shapes.)");}
+  if((/^\s*(girl|gurl|be a girl|girl mode|become a girl|turn into a girl)\s*$/i.test(t)||/\b(girl mode|gurl mode)\b/.test(tl))&&!gurlOn){gurlOn=true;applyGurl();blip(700);addLine("zero","(oh. so it's a girl moment. sun head's off, it's just me, mannequin edition. hehe.)");zeroThink("(the player just watched me turn into my faceless white store-mannequin girl form. react to that in character: girly, playful, a little dramatic and flirty.)");return;}
+  if((/^\s*(boy|normal|girl off|gurl off|mannequin off|back to normal|be normal|normal mode|boy mode|turn back|stop being a girl)\s*$/i.test(t)||/\b(back to normal|normal mode|boy mode|stop being a girl|no more girl)\b/.test(tl))&&gurlOn){gurlOn=false;applyGurl();blip(400);addLine("zero","(alright. back to being shapes.)");zeroThink("(the player just watched me turn back into my tall black dream body with the sun head. react to that in character.)");return;}
   if(/\bstretch\b/.test(tl)){zeroPower("stretch","");}
   else if(/\b(hands?|arms?)\b/.test(tl)||/\braise\b/.test(tl)){
     if(/\b(air|sky|up)\b/.test(tl))zeroPower("armsup","");
@@ -5008,24 +5008,23 @@ function zeroOut(){
   blip(700);
   typeLine("zero",ZEROOUT[Math.floor(Math.random()*ZEROOUT.length)]);
 }
-function zeroPoll(t){
+var POLL_MODELS=["openai","mistral","llama"];
+function zeroPoll(t,pmi){
   var msgs=[{role:"system",content:zeroPromptNow()}];
   var mh=memLoad();if(mh.length>40)mh=mh.slice(-40);
   for(var mi2=0;mi2<mh.length;mi2++){msgs.push({role:mh[mi2].r==="zero"?"assistant":"user",content:mh[mi2].t});}
   msgs.push({role:"user",content:t});
-  var body=JSON.stringify({model:"openai",messages:msgs});
+  var body=JSON.stringify({model:POLL_MODELS[(pmi||0)%POLL_MODELS.length],messages:msgs});
   fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:body}).then(function(r){
     return r.ok?r.json():Promise.reject(r.status);
   }).then(function(j){
     var txt=(j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||"";
     if(!zeroDone(txt))throw 0;
   }).catch(function(st){
-    if(st===402&&zeroRetries<2){
+    if((st===400||st===404)&&(pmi||0)+1<POLL_MODELS.length){zeroPoll(t,(pmi||0)+1);return;}
+    if(zeroRetries<4){
       zeroRetries++;
-      zeroTimer=setTimeout(function(){zeroTimer=null;zeroPoll(t);},47000);
-    }else if(st===400&&zeroRetries<2){
-      zeroRetries++;
-      zeroTimer=setTimeout(function(){zeroTimer=null;zeroPoll(t);},6000);
+      zeroTimer=setTimeout(function(){zeroTimer=null;zeroPoll(t,0);},46000);
     }else{
       zeroGet(t);
     }
@@ -5048,7 +5047,7 @@ var stepLast={x:0,z:0},stepLastZ={x:0,z:0},stepSide=1;
 var steps=[],bloods=[],splats=[];
 var NMBLACK=new THREE.Color(0x000000),SNOWFOG=new THREE.Color(0xe4edf6);
 function zeroPromptNow(){
-  return ZEROPROMPT+(znmare>0.5?" RIGHT NOW: NIGHTMARE MODE. You are the nightmare version of yourself. Your eye burns midnight red in a black socket, your body is a crawling mass of extra limbs, your head has split open into a fanged mouth. Speak in short, cold, hungry lowercase sentences, still at most three. You toy with them and you are patient, but you never say you will actually kill or hurt them. All tag rules still apply.":"")+(gurlOn?" RIGHT NOW: GIRL MODE. Your body is a faceless store mannequin, no head, no face, nothing added on. Your voice is girly, bubbly and playfully flirty: cute, teasing, a little dramatic, quick with compliments. Keep the flirting playful and cute, never sexual or suggestive. All tag rules still apply.":"");
+  return ZEROPROMPT+(znmare>0.5?" RIGHT NOW: NIGHTMARE MODE. You are the nightmare version of yourself. Your eye burns midnight red in a black socket, your body is a crawling mass of extra limbs, your head has split open into a fanged mouth. Speak in short, cold, hungry lowercase sentences, still at most three. You toy with them and you are patient, but you never say you will actually kill or hurt them. All tag rules still apply.":"")+(gurlOn?" RIGHT NOW: GIRL MODE. Your body is a faceless store mannequin, no head, no face, nothing added on. Your voice is girly, bubbly and playfully flirty: cute, teasing, a little dramatic, quick with compliments. Keep the flirting playful and cute, never sexual or suggestive. Your body is white and cannot be recolored: [color] does nothing now. Your body tags still work on the mannequin: [grow:N], [shrink], [tall], [hide], [show]. Arm and leg tags do not show on the mannequin, so move your whole body instead. All tag rules still apply.":"");
 }
 function bloodDrip(burst){
   if(bloods.length>=50){var b0=bloods.shift();scene.remove(b0);}
