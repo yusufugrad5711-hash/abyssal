@@ -5033,7 +5033,7 @@ function zeroOut(){
   blip(700);
   typeLine("zero",ZEROOUT[Math.floor(Math.random()*ZEROOUT.length)]);
 }
-var POLL_MODELS=["openai-fast"];
+var POLL_MODELS=["openai","openai-fast"];
 function zeroPoll(t,pmi){
   var msgs=[{role:"system",content:zeroPromptNow()}];
   var mh=memLoad();if(mh.length>40)mh=mh.slice(-40);
