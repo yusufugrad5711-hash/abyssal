@@ -1,0 +1,52 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAW MODELS - as downloaded</title>
+<style>
+body{margin:0;overflow:hidden;background:#1d2129;font-family:monospace}
+#hud{position:fixed;top:8px;left:10px;color:#e8ebf2;font-size:14px;letter-spacing:1px}
+#lbl{position:fixed;top:30px;left:10px;color:#9fb3c8;font-size:12px}
+#bar{position:fixed;bottom:14px;left:0;right:0;text-align:center}
+button{background:#2a2f3a;color:#e8ebf2;border:1px solid #4a5160;padding:10px 14px;margin:0 4px;font-family:monospace;font-size:13px;cursor:pointer;border-radius:6px}
+button:hover{background:#3a4150}
+button.on{background:#5a6a8a;border-color:#8aa0c8}
+</style></head><body>
+<div id="hud">RAW PREVIEW - drag to turn</div>
+<div id="lbl"></div>
+<div id="bar"></div>
+<script src="three.min.js"></script>
+<script src="gltf_loader.js"></script>
+<script>
+var FILES={1:['girl_a0.glb','1 BASE  (original, untouched)'],2:['girl_b.glb','2 CARTOON  (as found)'],3:['girl_c.glb','3 DRESS  (as found)'],4:['girl_d.glb','4 PLUS  (as found)'],5:['girl_e.glb','5 REAL  (as found)'],6:['girl_f.glb','6 BODY  (as found)']};
+var scene=new THREE.Scene();
+scene.background=new THREE.Color(0x1d2129);
+var cam=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,0.01,100);cam.position.set(0,1.0,3.2);cam.lookAt(0,0.9,0);
+var ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.setPixelRatio(devicePixelRatio);document.body.appendChild(ren.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x30343c,1.05));
+var dl=new THREE.DirectionalLight(0xffffff,1.0);dl.position.set(2,4,3);scene.add(dl);
+var dl2=new THREE.DirectionalLight(0xdde6ff,0.5);dl2.position.set(-3,2,-2);scene.add(dl2);
+var grid=new THREE.GridHelper(6,12,0x39404d,0x2a303a);scene.add(grid);
+var cur=null,rotY=0;
+var loader=new THREE.GLTFLoader();
+var bar=document.getElementById('bar');
+for(var i=1;i<=6;i++){(function(n){var b=document.createElement('button');b.id='b'+n;b.textContent=FILES[n][0].replace('.glb','');b.onclick=function(){setModel(n)};bar.appendChild(b);})(i);}
+function setModel(n){
+  if(cur){scene.remove(cur);dispose(cur);cur=null;}
+  document.getElementById('lbl').textContent='loading '+FILES[n][0]+' ...';
+  loader.load(FILES[n][0],function(g){
+    var o=g.scene;
+    var box=new THREE.Box3().setFromObject(o);var sz=new THREE.Vector3();box.getSize(sz);var ct=new THREE.Vector3();box.getCenter(ct);
+    var s=1.8/Math.max(0.001,sz.y);
+    o.position.set(-ct.x*s,-(ct.y-sz.y/2)*s,-ct.z*s);o.scale.set(s,s,s);
+    cur=o;scene.add(o);
+    document.getElementById('lbl').textContent=FILES[n][1]+'   |   '+sz.x.toFixed(2)+'w x '+sz.y.toFixed(2)+'h as found';
+    for(var j=1;j<=6;j++)document.getElementById('b'+j).className=(j===n?'on':'');
+  },undefined,function(){document.getElementById('lbl').textContent='failed to load '+FILES[n][0];});
+}
+function dispose(o){o.traverse(function(c){if(c.geometry)c.geometry.dispose();if(c.material){(Array.isArray(c.material)?c.material:[c.material]).forEach(function(m){if(m.map)m.map.dispose();m.dispose();});}});}
+var dragging=false,lx=0;
+addEventListener('pointerdown',function(e){dragging=true;lx=e.clientX;});
+addEventListener('pointerup',function(){dragging=false;});
+addEventListener('pointermove',function(e){if(dragging&&cur){cur.rotation.y+=(e.clientX-lx)*0.01;lx=e.clientX;}});
+addEventListener('resize',function(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight);});
+(function loop(){requestAnimationFrame(loop);ren.render(scene,cam);})();
+setModel(4);
+</script></body></html>
