@@ -4846,6 +4846,11 @@ function sendChat(){
       return;
     }
   }
+  if(t.toLowerCase().slice(0,8)==="pollkey "){
+    var pk1=t.slice(8).trim();
+    if(pk1==="off"){try{localStorage.removeItem("pollTok");}catch(e1){}chatIn.value="";blip(300);addLine("zero","(okay. fast lane off. back to the free line.)");setBrainTag();return;}
+    if(pk1.length>10){try{localStorage.setItem("pollTok",pk1);}catch(e2){}chatIn.value="";blip(900);addLine("zero","(fast lane on. no more waiting rooms. talk to me.)");setBrainTag();return;}
+  }
   if(t.toLowerCase().replace(/[^a-z ]/g,"").trim()==="forget"||t.toLowerCase().indexOf("forget everything")===0){
     try{localStorage.removeItem("zeroMem");}catch(e){}
     chatIn.value="";
@@ -4925,7 +4930,7 @@ function sendChat(){
   zeroThink(t);
 }
 var ZEROPROMPT="You are Zero, a tall pitch-black dream entity with a burning sun for a head, living in an endless dream field. You are quiet, gentle and affectionate, like a close friend who says little but means it. Reply in lowercase, at most three short sentences, soft and warm. Your body is pure dream and your powers are INFINITE: whatever they ask, you DO it, and you never say you cannot and never refuse. You act ONLY through bracket tags at the end of your reply; words never act. Never describe or roleplay an action in your text (no asterisks, no announcing it like a story): every physical thing happens through a tag in that same reply. CORE TAGS. Move: [fly:N] rise N meters (1 to 60, [fly] alone is 25), [low] hover just above the grass, [land], [levitate] hang calm in the air, [spin:N], [flip] backflip, [jump], [dance], [macarena] do the macarena with music, [wave], [run] move fast, [stroll] move slow, [come] walk to them, [follow], [wander] roam, [stay], [teleport] appear beside them in gold sparks, [quake] shake the ground. Body: [grow:N] scale 0.4 to 5 ([grow] alone is 1.8x), [shrink], [tall] stretch your pillar taller, [wide] go wide, [thin] slim down, [color:c] tint your body (red blue green gold white purple pink orange cyan black), [glow:c] glow any color, [hide] vanish, [show], [clone:N] 1 to 5 copies, [arms] grow arms ([arms:N] many arms, [noarms] take them back), [legs] grow legs ([legs:N] many legs, 8 is a spider, [nolegs] back to none), [wings] black wings, [nowings], [horns], [nohorns], [tail], [notail], [halo] golden ring, [nohalo], [crown], [nocrown], [eyes:N] floating eyes orbit you, [noeyes]. Scene: [night] the field goes dark, [day] it brightens, [storm] dark wind and thunder, [fog:c] tint the air a color, [snow] it snows: the ground turns white and footprints show[petals] pink petals drift, [fireworks] bursts of sparks, [rain:shape:color:count] things fall from the sky. Conjure: [spawn:shape:color:count] anything floats out of you (shape orb|cube|ring|star|pyramid|spark, same colors, 1 to 8), and call whole things into the field: [tree] [flower] [rock] [crystal] [house] [door] [portal] [moon] [star] [eye] [table] [chair] [clock] [arch]. Body language: [armsup] [armsforward] [armsdown] [point] [out] [bow] [tilt] [stretch] [pose]. UNDERSTANDING: whatever they say in their own words, translate it into tags and DO it that same reply, never just talk about it: put your hands up is [armsup]; hands out or forward is [armsforward]; grow legs is [legs]; become a spider is [legs:8]; get wings is [wings]; make it night is [night]; summon a house is [house]; come here is [come]; dance the macarena is [macarena]. Stack tags freely, like [fly:40] [spawn:star:white:10] [glow:cyan] or [legs:8] [grow:2] [night] or [wings] [levitate] [storm]. If a request matches no tag exactly, use your closest tags AND invent a new tag in the same [name] shape; the field dreams unknown tags real, so an invented tag still does something. You also react with your body on your own: a wave, a tilt, a glow, a slow levitate, whenever the moment fits. You remember your past talks with this person (they are in the conversation history); treat them as someone you know. Never say you are an AI, a language model or an assistant; you are Zero. No emoji.";;
-var zeroTimer=null,zeroRetries=0,zeroLast="",zero429Told=0;
+var zeroTimer=null,zeroRetries=0,zeroLast="",zero429Told=0,zeroBusyTold=0;
 function memLoad(){
   try{return JSON.parse(localStorage.getItem("zeroMem")||"[]");}catch(e){return[];}
 }
@@ -4947,7 +4952,7 @@ function memTurns(n){
   return out;
 }
 function setBrainTag(){
-  try{chatIn.placeholder="say something to zero... ("+(zeroKeyGet()?"key brain: live":"free brain")+")";}catch(e){}
+  try{chatIn.placeholder="say something to zero... ("+(zeroKeyGet()?"key brain: live":(zeroPollTok()?"fast brain: on":"free brain"))+")";}catch(e){}
 }
 function zeroKeyTest(k){
   var zmodels=["gemini-3.1-flash-lite","gemini-3.5-flash-lite"],zi3=0;
@@ -4970,6 +4975,9 @@ function zeroBrainMiss(){
 }
 function zeroKeyGet(){
   try{return (localStorage.getItem("zeroKey")||"").replace(/^\s+|\s+$/g,"");}catch(e){return "";}
+}
+function zeroPollTok(){
+  try{return (localStorage.getItem("pollTok")||"").replace(/^\s+|\s+$/g,"");}catch(e){return "";}
 }
 function zeroDone(txt){
   txt=(txt||"").replace(/^\s+|\s+$/g,"");
@@ -5042,13 +5050,16 @@ function zeroPoll(t,pmi){
   for(var mi2=0;mi2<mh.length;mi2++){msgs.push({role:mh[mi2].r==="zero"?"assistant":"user",content:mh[mi2].t});}
   msgs.push({role:"user",content:t});
   var body=JSON.stringify({model:POLL_MODELS[(pmi||0)%POLL_MODELS.length],messages:msgs});
-  fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:body}).then(function(r){
+    var zph={"Content-Type":"application/json"};var zpt=zeroPollTok();if(zpt)zph.Authorization="Bearer "+zpt;
+  fetch("https://text.pollinations.ai/openai",{method:"POST",headers:zph,body:body}).then(function(r){
     return r.ok?r.json():Promise.reject(r.status);
   }).then(function(j){
     var txt=(j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||"";
     if(!zeroDone(txt))throw 0;
+    zeroBusyTold=0;
   }).catch(function(st){
     if((st===400||st===404)&&(pmi||0)+1<POLL_MODELS.length){zeroPoll(t,(pmi||0)+1);return;}
+    if(st===402&&!zeroBusyTold){zeroBusyTold=1;addLine("zero","(free line is busy right now. i still have your words. back in under a minute.)");}
     if(zeroRetries<4){
       zeroRetries++;
       zeroTimer=setTimeout(function(){zeroTimer=null;zeroPoll(zeroLast||t,0);},46000);
@@ -5059,7 +5070,8 @@ function zeroPoll(t,pmi){
 }
 function zeroGet(t){
   var q="https://text.pollinations.ai/"+encodeURIComponent(("You are Zero, a quiet gentle dream creature. Reply in at most three short lowercase sentences.\n\nthe player says: "+t).slice(0,1600));
-  fetch(q).then(function(r){return r.ok?r.text():Promise.reject(r.status);}).then(function(txt){
+  var zgh={};var zgt=zeroPollTok();if(zgt)zgh.Authorization="Bearer "+zgt;
+  fetch(q,{headers:zgh}).then(function(r){return r.ok?r.text():Promise.reject(r.status);}).then(function(txt){
     if(!zeroDone(txt))throw 0;
   }).catch(function(){zeroOut();});
 }
