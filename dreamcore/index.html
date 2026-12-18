@@ -4955,7 +4955,7 @@ function zeroKeyTest(k){
     fetch("https://generativelanguage.googleapis.com/v1beta/models/"+zmodels[zi3]+":generateContent?key="+encodeURIComponent(k),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:"say hi in one short lowercase sentence"}]}],generationConfig:{maxOutputTokens:20}})}).then(function(r){
       if(r.status===404&&zi3+1<zmodels.length){zi3++;return zTest();}
       if(r.ok){addLine("zero","(key brain is live. i answer in about a second now. talk to me.)");setBrainTag();return;}
-      if(r.status===400||r.status===403){try{localStorage.removeItem("zeroKey");}catch(e){}setBrainTag();addLine("zero","(key got rejected ("+r.status+"). grab a fresh one at aistudio.google.com/apikey and type: key <key>)");return;}
+      if(r.status===400||r.status===401||r.status===403){try{localStorage.removeItem("zeroKey");}catch(e){}setBrainTag();addLine("zero","(key got rejected ("+r.status+"). google is mid-switch to a new key format and the new ones glitch for some accounts. delete that key, make a fresh one at aistudio.google.com/apikey, and if it starts with AIza type: key <key>)");return;}
       addLine("zero","(key saved. google answered "+r.status+". i'll use it live when you talk to me.)");
       setBrainTag();
     }).catch(function(){addLine("zero","(key saved, but this network can't reach google's brain right now. i'll keep trying it whenever you talk.)");setBrainTag();});
@@ -5008,9 +5008,9 @@ function zeroThink(t){
     function zGo(){
       fetch("https://generativelanguage.googleapis.com/v1beta/models/"+zmodels[zi2]+":generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:body}).then(function(r){
         if((r.status===400||r.status===403||r.status===404)&&zi2+1<zmodels.length){zi2++;return zGo();}
-        if(r.status===400||r.status===403){
+        if(r.status===400||r.status===401||r.status===403){
           try{localStorage.removeItem("zeroKey");}catch(e){}
-          addLine("zero","(that key didn't take. grab it again at aistudio.google.com/apikey and type: key <key>)");
+          addLine("zero","(that key didn't take ("+r.status+"). google's new key format glitches for some accounts. delete it, make a fresh one at aistudio.google.com/apikey, and if it starts with AIza type: key <key>)");
           return null;
         }
         return r.ok?r.json():Promise.reject(r.status);
