@@ -28,7 +28,7 @@ function headTex(){var c=document.createElement('canvas');c.width=c.height=256;v
 var stage=new THREE.Group();scene.add(stage);
 var face=new THREE.Sprite(new THREE.SpriteMaterial({map:headTex(),transparent:true}));face.position.y=4.6;face.scale.set(2.8,2.8,1);stage.add(face);
 var loader=new THREE.GLTFLoader();
-var files={a:"girl_a.glb",b:"girl_b.glb",c:"girl_c.glb"};
+var files={a:"girl_a.glb",b:"girl_b.glb",c:"girl_c.glb",d:"girl_d.glb",e:"girl_e.glb",f:"girl_f.glb"};
 var loaded={},cur=null;
 function whiteify(g){g.traverse(function(o){if(o.isMesh){o.material=new THREE.MeshPhongMaterial({color:0xf7f4ef,shininess:70,specular:0x999999});}});}
 function show(k){
@@ -47,4 +47,4 @@ addEventListener('resize',function(){cam.aspect=innerWidth/innerHeight;cam.updat
 function tick(){requestAnimationFrame(tick);if(!drag)spin+=0.004;stage.rotation.y=spin;ren.render(scene,cam);}tick();
 setInterval(function(){var d=new Date();document.getElementById('clock').textContent=d.toLocaleTimeString();},500);
 </script><div id="vhs"></div><div id="clock"></div><div id="tag">GIRL MODE PREVIEW - drag to turn, buttons swap models</div>
-<div id="sw"><button data-k="a">1 BASE</button><button data-k="b">2 CARTOON</button><button data-k="c">3 DRESS</button></div></body></html>
+<div id="sw"><button data-k="a">1 BASE</button><button data-k="b">2 CARTOON</button><button data-k="c">3 DRESS</button><button data-k="d">4 PLUS</button><button data-k="e">5 REAL</button><button data-k="f">6 BODY</button></div></body></html>
