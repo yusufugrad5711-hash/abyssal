@@ -4814,6 +4814,7 @@ function zeroReply(t){
 function openChat(){
   chatOpen=true;
   chatWrap.style.display="flex";
+  setBrainTag();
   setTimeout(function(){chatIn.focus();},50);
 }
 function closeChat(){
@@ -4839,7 +4840,9 @@ function sendChat(){
       try{localStorage.setItem("zeroKey",k);}catch(e){}
       chatIn.value="";
       blip(900);
-      addLine("zero","(brain installed. i can actually think now. talk to me.)");
+      addLine("zero","(brain installed. checking it for real, one sec...)");
+      zeroKeyTest(k);
+      setBrainTag();
       return;
     }
   }
@@ -4943,6 +4946,28 @@ function memTurns(n){
   }
   return out;
 }
+function setBrainTag(){
+  try{chatIn.placeholder="say something to zero... ("+(zeroKeyGet()?"key brain: live":"free brain")+")";}catch(e){}
+}
+function zeroKeyTest(k){
+  var zmodels=["gemini-3.1-flash-lite","gemini-3.5-flash-lite"],zi3=0;
+  function zTest(){
+    fetch("https://generativelanguage.googleapis.com/v1beta/models/"+zmodels[zi3]+":generateContent?key="+encodeURIComponent(k),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:"say hi in one short lowercase sentence"}]}],generationConfig:{maxOutputTokens:20}})}).then(function(r){
+      if(r.status===404&&zi3+1<zmodels.length){zi3++;return zTest();}
+      if(r.ok){addLine("zero","(key brain is live. i answer in about a second now. talk to me.)");setBrainTag();return;}
+      if(r.status===400||r.status===403){try{localStorage.removeItem("zeroKey");}catch(e){}setBrainTag();addLine("zero","(key got rejected ("+r.status+"). grab a fresh one at aistudio.google.com/apikey and type: key <key>)");return;}
+      addLine("zero","(key saved. google answered "+r.status+". i'll use it live when you talk to me.)");
+      setBrainTag();
+    }).catch(function(){addLine("zero","(key saved, but this network can't reach google's brain right now. i'll keep trying it whenever you talk.)");setBrainTag();});
+  }
+  zTest();
+}
+var zeroBrainWarned=false;
+function zeroBrainMiss(){
+  if(zeroBrainWarned)return;
+  zeroBrainWarned=true;
+  addLine("zero","(couldn't reach google's brain that time. using the free line.)");
+}
 function zeroKeyGet(){
   try{return (localStorage.getItem("zeroKey")||"").replace(/^\s+|\s+$/g,"");}catch(e){return "";}
 }
@@ -4993,7 +5018,7 @@ function zeroThink(t){
         if(!j)return;
         var txt=(j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts&&j.candidates[0].content.parts[0]&&j.candidates[0].content.parts[0].text)||"";
         if(!zeroDone(txt))throw 0;
-      }).catch(function(){zeroPoll(t);});
+      }).catch(function(e){if(typeof e!=="number")zeroBrainMiss();zeroPoll(t);});
     }
     zGo();
   }else{
