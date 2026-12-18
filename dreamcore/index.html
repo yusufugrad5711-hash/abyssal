@@ -5008,7 +5008,7 @@ function zeroOut(){
   blip(700);
   typeLine("zero",ZEROOUT[Math.floor(Math.random()*ZEROOUT.length)]);
 }
-var POLL_MODELS=["openai","mistral","llama"];
+var POLL_MODELS=["openai-fast"];
 function zeroPoll(t,pmi){
   var msgs=[{role:"system",content:zeroPromptNow()}];
   var mh=memLoad();if(mh.length>40)mh=mh.slice(-40);
@@ -5031,7 +5031,7 @@ function zeroPoll(t,pmi){
   });
 }
 function zeroGet(t){
-  var q="https://text.pollinations.ai/"+encodeURIComponent(("You are Zero, a quiet gentle dream creature. Reply in at most three short lowercase sentences.\n\nthe player says: "+t).slice(0,1600))+"?model=openai-fast";
+  var q="https://text.pollinations.ai/"+encodeURIComponent(("You are Zero, a quiet gentle dream creature. Reply in at most three short lowercase sentences.\n\nthe player says: "+t).slice(0,1600));
   fetch(q).then(function(r){return r.ok?r.text():Promise.reject(r.status);}).then(function(txt){
     if(!zeroDone(txt))throw 0;
   }).catch(function(){zeroOut();});
