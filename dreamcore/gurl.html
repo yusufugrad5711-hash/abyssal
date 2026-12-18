@@ -1,0 +1,41 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GIRL MODE preview</title>
+<style>html,body{margin:0;height:100%;background:#0a0d10;overflow:hidden}canvas{display:block}
+#vhs{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,0.22) 0 2px,rgba(0,0,0,0) 2px 4px);mix-blend-mode:multiply}
+#clock{position:fixed;right:18px;bottom:10px;color:#e8e8e8;font:bold 22px monospace;letter-spacing:2px;text-shadow:2px 0 #d33,-2px 0 #33d;z-index:3}
+#tag{position:fixed;left:18px;top:12px;color:#e8e8e8;font:bold 13px monospace;letter-spacing:2px;text-shadow:2px 0 #d33,-2px 0 #33d;z-index:3}</style></head><body>
+<script src="three.min.js"></script><script>
+var scene=new THREE.Scene();scene.background=new THREE.Color(0x0a0d10);
+scene.fog=new THREE.Fog(0x0a0d10,8,40);
+var cam=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,0.1,200);cam.position.set(0,2.4,6.4);cam.lookAt(0,2.3,0);
+var ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);document.body.appendChild(ren.domElement);
+scene.add(new THREE.HemisphereLight(0xbfd4e2,0x1c2a1c,0.9));
+var key=new THREE.SpotLight(0xfff3d0,2.4,60,0.8,0.5,1);key.position.set(4,8,6);scene.add(key);
+var ground=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshLambertMaterial({color:0x2f7d32}));
+ground.rotation.x=-Math.PI/2;scene.add(ground);
+function headTex(){var c=document.createElement('canvas');c.width=c.height=256;var x=c.getContext('2d');
+ x.translate(128,128);x.fillStyle='#ffd23f';x.beginPath();x.arc(0,0,52,0,7);x.fill();
+ for(var i=0;i<24;i++){var a=i/24*Math.PI*2;x.save();x.rotate(a);x.fillStyle='#ffd23f';x.beginPath();x.moveTo(46,-7);x.lineTo(78,0);x.lineTo(46,7);x.fill();x.restore();}
+ x.fillStyle='#f4f6f2';x.beginPath();x.ellipse(6,-2,34,23,-0.16,0,7);x.fill();
+ x.strokeStyle='#20221f';x.lineWidth=4;x.beginPath();x.ellipse(6,-2,34,23,-0.16,0,7);x.stroke();
+ x.fillStyle='#f4f6f2';x.beginPath();x.ellipse(10,-2,26,17,-0.16,0,7);x.fill();
+ x.fillStyle='#111410';x.beginPath();x.ellipse(12,-2,13,8.5,-0.16,0,7);x.fill();
+ x.fillStyle='#fff';x.beginPath();x.arc(8,-7,4,0,7);x.fill();
+ return new THREE.CanvasTexture(c);}
+var gurl=new THREE.Group();
+var face=new THREE.Sprite(new THREE.SpriteMaterial({map:headTex(),transparent:true}));face.position.y=4.4;face.scale.set(2.8,2.8,1);gurl.add(face);
+var wm=new THREE.MeshPhongMaterial({color:0xf7f4ef,shininess:90,specular:0x999999});
+var hips=new THREE.Mesh(new THREE.SphereGeometry(0.85,16,12),wm);hips.scale.set(1,0.72,0.82);hips.position.y=1.15;gurl.add(hips);
+var waist=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.46,0.85,12),wm);waist.position.y=1.95;gurl.add(waist);
+var chest=new THREE.Mesh(new THREE.SphereGeometry(0.55,16,12),wm);chest.scale.set(1.18,1.02,0.88);chest.position.y=2.72;gurl.add(chest);
+var gneck=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.26,1.0,10),wm);gneck.position.y=3.45;gurl.add(gneck);
+for(var s=-1;s<=1;s+=2){var leg=new THREE.Mesh(new THREE.CylinderGeometry(0.27,0.16,1.55,10),wm);leg.position.set(s*0.32,0.78,0);gurl.add(leg);
+ var foot=new THREE.Mesh(new THREE.SphereGeometry(0.19,10,8),wm);foot.position.set(s*0.32,0.06,0.1);gurl.add(foot);}
+scene.add(gurl);
+var spin=0,drag=false,px=0;
+addEventListener('pointerdown',function(e){drag=true;px=e.clientX;});
+addEventListener('pointerup',function(){drag=false;});
+addEventListener('pointermove',function(e){if(drag){spin+=(e.clientX-px)*0.01;px=e.clientX;}});
+addEventListener('resize',function(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight);});
+function tick(){requestAnimationFrame(tick);if(!drag)spin+=0.004;gurl.rotation.y=spin;ren.render(scene,cam);}tick();
+setInterval(function(){var d=new Date();document.getElementById('clock').textContent=d.toLocaleTimeString();},500);
+</script><div id="vhs"></div><div id="clock"></div><div id="tag">GIRL MODE PREVIEW - drag to turn her</div></body></html>
