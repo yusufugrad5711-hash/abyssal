@@ -572,6 +572,28 @@ function zeroMakeLeg(lx,lz){
   return leg;
 }
 zeroLegs.push(zeroMakeLeg(0.3,0));zeroLegs.push(zeroMakeLeg(-0.3,0));
+var gurlOn=false;
+var gurlGrp=(function(){
+  var g=new THREE.Group();
+  var wm=new THREE.MeshPhongMaterial({color:0xf7f4ef,shininess:90,specular:0x999999});
+  var hips=new THREE.Mesh(new THREE.SphereGeometry(0.85,16,12),wm);hips.scale.set(1,0.72,0.82);hips.position.y=1.15;g.add(hips);
+  var waist=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.46,0.85,12),wm);waist.position.y=1.95;g.add(waist);
+  var chest=new THREE.Mesh(new THREE.SphereGeometry(0.55,16,12),wm);chest.scale.set(1.18,1.02,0.88);chest.position.y=2.72;g.add(chest);
+  var gneck=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.26,1.0,10),wm);gneck.position.y=3.45;g.add(gneck);
+  for(var gsi=-1;gsi<=1;gsi+=2){
+    var gl=new THREE.Mesh(new THREE.CylinderGeometry(0.27,0.16,1.55,10),wm);gl.position.set(gsi*0.32,0.78,0);g.add(gl);
+    var gf=new THREE.Mesh(new THREE.SphereGeometry(0.19,10,8),wm);gf.position.set(gsi*0.32,0.06,0.1);g.add(gf);
+  }
+  g.visible=false;zero.add(g);
+  return g;
+})();
+function applyGurl(){
+  if(!gurlGrp)return;
+  gurlGrp.visible=gurlOn;
+  zeroBody.visible=!gurlOn;
+  for(var ga=0;ga<zeroArms.length;ga++)zeroArms[ga].visible=!gurlOn;
+  for(var gl2=0;gl2<zeroLegs.length;gl2++)zeroLegs[gl2].visible=!gurlOn;
+}
 var armWant=0,armCur=0.01;
 var legWant=0,legCur=0.01,legPhase=0;
 function setLegs(n){
@@ -605,6 +627,7 @@ function setArms(n){
     zeroArms.push(zeroMakeArm(Math.cos(aa)*0.68,Math.sin(aa)*0.68));
   }
   armWant=1;
+  if(gurlGrp)applyGurl();
 }
 var zparts={};
 function zmat(c,e){var m=new THREE.MeshLambertMaterial({color:c});if(e){m.emissive=new THREE.Color(e);m.emissiveIntensity=0.55;}return m;}
@@ -1198,7 +1221,7 @@ function sendChat(){
     return;
   }
   if(t.toLowerCase().replace(/[^a-z ]/g,"").trim()==="reset"){
-    zmode="idle";armWant=0;legWant=0;zflyWant=0;zflyCur=0;zjy=0;zjv=0;zspin=0;zdance=0;zwave=0;zwaveBack=0;armPose="idle";zbowT=0;ztiltT=0;zstretchT=0;zflip=0;zstorm=0;znightWant=0;zfogTint=null;znmareWant=0;snowT=0;strikeT=0;zmac=0;zmacT=0;zmacBack=0;if(macAudio){try{macAudio.pause();}catch(e2){}}if(macPausedBgm){macPausedBgm=false;try{if(bgm)bgm.play();}catch(e2){}}zwalkSpd=1.35;zeroBody.scale.set(1,1,1);
+    zmode="idle";armWant=0;legWant=0;zflyWant=0;zflyCur=0;zjy=0;zjv=0;zspin=0;zdance=0;zwave=0;zwaveBack=0;armPose="idle";zbowT=0;ztiltT=0;zstretchT=0;zflip=0;zstorm=0;znightWant=0;zfogTint=null;znmareWant=0;gurlOn=false;applyGurl();snowT=0;strikeT=0;zmac=0;zmacT=0;zmacBack=0;if(macAudio){try{macAudio.pause();}catch(e2){}}if(macPausedBgm){macPausedBgm=false;try{if(bgm)bgm.play();}catch(e2){}}zwalkSpd=1.35;zeroBody.scale.set(1,1,1);
     for(var pk3 in zparts)zparts[pk3].want=0;
     stopNightmareAudio();setLegs(2);legWant=0;setArms(2);armWant=0;
     if(nmBgmPrev!==null&&bgm){bgm.volume=nmBgmPrev;nmBgmPrev=null;}
@@ -1229,6 +1252,8 @@ function sendChat(){
   fetch("https://textdb.online/update/?key=dreamcore-field-zq73mx91&value="+encodeURIComponent("player: "+t),{mode:"no-cors"}).catch(function(){});
   var tl=t.toLowerCase();
   if(/\bmacarena\b/.test(tl)){zeroPower("macarena");}
+  if(/\bgirl\b/.test(tl)&&!gurlOn){gurlOn=true;applyGurl();blip(700);addLine("zero","(oh. so it's a girl moment. i kept the face, that's the important part.)");}
+  if(/\b(boy|normal)\b/.test(tl)&&gurlOn){gurlOn=false;applyGurl();blip(400);addLine("zero","(alright. back to being shapes.)");}
   if(/\bstretch\b/.test(tl)){zeroPower("stretch","");}
   else if(/\b(hands?|arms?)\b/.test(tl)||/\braise\b/.test(tl)){
     if(/\b(air|sky|up)\b/.test(tl))zeroPower("armsup","");
